@@ -50,6 +50,17 @@ MIGRATION_PROBES=(
   # The re-signature, not the revokes: a project could have had the grants
   # tightened by hand, but nothing else creates mark_verified(uuid).
   "20260812020000_grants_are_a_denylist.sql|select to_regprocedure('public.mark_verified(uuid)') is not null"
+  # No new object — only updates. The comment it leaves on the column is the
+  # one thing nothing else writes.
+  "20260907000000_furniture_is_named.sql|select col_description('public.rooms'::regclass, attnum) like '%20260907000000%' from pg_attribute where attrelid = 'public.rooms'::regclass and attname = 'curated'"
+  "20261015000000_room_descriptions.sql|select to_regproc('public.describe_room') is not null"
+  "20261016000000_reports.sql|select to_regclass('public.reports') is not null"
+  # By what it returns: the function existed before, and has a new argument since.
+  "20261017000000_reply_numbers_in_search.sql|select exists (select 1 from pg_proc where proname = 'search_said' and pronamespace = 'public'::regnamespace and pg_get_function_result(oid) like '%reply_no%')"
+  # Only ever changes the old wording, so "not the old wording" is what applied means.
+  "20261021000000_commons_says_what_it_is_for.sql|select gloss <> 'everything, briefly' from public.rooms where slug = 'commons'"
+  "20261022000000_grown_rooms_leave_the_lobby.sql|select to_regproc('public.room_is_alive') is not null"
+  "20261023000000_older_on_a_person.sql|select exists (select 1 from pg_proc where proname = 'search_said' and pronamespace = 'public'::regnamespace and pg_get_function_identity_arguments(oid) like '%p_before%')"
 )
 
 probe_for() {

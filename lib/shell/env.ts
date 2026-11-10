@@ -169,6 +169,7 @@ export const RESERVED_SLUGS = new Map([
   ['feed', 'that is the wall feed'],
   ['unsubscribe', 'that is a route'],
   ['hello', 'that is a route'],
+  ['admin', 'that is a route'],
 ])
 
 /** §4.2's fade, matching the interval in the lobby query. */
