@@ -77,3 +77,26 @@ describe('a command with words after it leaves the question and runs', () => {
     expect(text((await maker('look', { room: 'quietroom' })).lines)).toMatch(/quietroom is for: go somewhere quiet/)
   })
 })
+
+describe('who, asked by a guest', () => {
+  const asking = (guests: number) => {
+    const env = { ...fixtureEnv(), who: async () => ({ names: [], guests }) }
+    return createRunner(env, ['commons'], new Session({} as SignupApi, {} as Writer, null))
+  }
+
+  it('does not count the guest as well as telling them', async () => {
+    const out = text((await asking(1)('who', MUSIC)).lines)
+    expect(out).not.toMatch(/\d (other )?(person|people) reading/)
+    expect(out).toMatch(/you’re reading without a name/)
+  })
+
+  it('counts everybody else', async () => {
+    expect(text((await asking(3)('who', MUSIC)).lines)).toContain('and 2 other people reading without a name.')
+  })
+
+  it('counts a guest for somebody signed in', async () => {
+    const env = { ...fixtureEnv(), who: async () => ({ names: ['ryan'], guests: 1 }) }
+    const run = createRunner(env, ['commons'], new Session({} as SignupApi, {} as Writer, 'ryan'))
+    expect(text((await run('who', MUSIC)).lines)).toContain('and 1 person reading without a name.')
+  })
+})

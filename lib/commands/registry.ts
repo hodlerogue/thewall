@@ -1549,11 +1549,14 @@ export const COMMANDS: readonly Command[] = [
     contexts: ALL,
     gloss: () => 'who’s around',
     detail: () =>
-      'lists who’s around right now. anybody reading without a name is counted rather than named — including you, until you say something.',
+      'lists who’s around right now. anybody reading without a name is counted rather than named.',
     insert: () => 'who',
     wrongContext: () => '',
     async run({ location, env, session }) {
-      const { names, guests } = await env.who(location.room)
+      const { names, guests: everyone } = await env.who(location.room)
+      // A guest asking is in that count, and is told about themselves below.
+      const asking = session.name() === null
+      const guests = asking ? Math.max(0, everyone - 1) : everyone
 
       const lines: Line[] = [
         names.length > 0
@@ -1563,7 +1566,7 @@ export const COMMANDS: readonly Command[] = [
 
       if (guests > 0) {
         lines.push({
-          text: `and ${guests} ${guests === 1 ? 'person' : 'people'} reading without a name.`,
+          text: `and ${guests} ${asking ? 'other ' : ''}${guests === 1 ? 'person' : 'people'} reading without a name.`,
           tone: 'faint',
         })
       }
@@ -1587,7 +1590,7 @@ export const COMMANDS: readonly Command[] = [
        * names what actually happens next — you are asked for a name — rather
        * than a membership nothing on screen explains.
        */
-      if (session.name() === null) {
+      if (asking) {
         lines.push({
           text: 'you’re reading without a name — say something and you’ll be asked what to call you.',
           hint: true,

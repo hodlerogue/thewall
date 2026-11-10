@@ -1,3 +1,4 @@
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import type { Env } from '@/lib/shell/env'
 import type { Room, RoomList } from '@/lib/shell/model'
 import type { Location } from '@/lib/shell/types'
@@ -56,6 +57,21 @@ export function startArrivalReads(env: Env, target: Location): ArrivalReads {
   room?.catch(() => {})
 
   return { rooms: env.listRooms(), room }
+}
+
+/**
+ * Whether the sign-in check failed, as opposed to answering "nobody".
+ *
+ * No session at all is the ordinary state of a visitor and comes back as an
+ * error too, so "there was an error" cannot be the test. Only a request that
+ * never got a real answer means we do not know who this is, and a returning
+ * member treated as a stranger gets asked to sign up for a name they own.
+ */
+export function signInCheckFailed(error: unknown): boolean {
+  if (error === null || error === undefined) return false
+  if (isAuthRetryableFetchError(error)) return true
+  const status = (error as { status?: unknown }).status
+  return typeof status === 'number' && status >= 500
 }
 
 /**
