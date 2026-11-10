@@ -40,9 +40,11 @@ MIGRATION_PROBES=(
   # Probed by the filter itself: the function could exist unchanged and this
   # migration would still not have been applied.
   "20260809000000_no_mail_to_nowhere.sql|select pg_get_functiondef('public.pending_digests()'::regprocedure) like '%invalid|localhost%'"
-  # Probed by the shape of the fix, not by the view existing: the whole point
-  # is that the `or` is gone, and the view answers identically either way.
-  "20260810000000_lobby_uses_its_index.sql|select pg_get_viewdef('public.room_overview'::regclass) not like '%OR%'"
+  # Probed by the shape of the fix, not by the view existing: the view answers
+  # identically either way, and what this migration added is a lateral of the
+  # feed's own. Not by looking for `or`, which the fade clause and every ORDER BY
+  # still contain.
+  "20260810000000_lobby_uses_its_index.sql|select pg_get_viewdef('public.room_overview'::regclass) like '%) feed ON%'"
   "20260811000000_reply_to_a_reply.sql|select to_regproc('public.create_reply') is not null"
   # Probed by the number, not by the constraint existing — it existed before.
   "20260812000000_four_thousand.sql|select pg_get_constraintdef(oid) like '%4000%' from pg_constraint where conname = 'posts_body_length'"
