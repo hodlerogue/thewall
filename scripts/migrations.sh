@@ -65,6 +65,7 @@ MIGRATION_PROBES=(
   "20261022000000_grown_rooms_leave_the_lobby.sql|select to_regproc('public.room_is_alive') is not null"
   "20261023000000_older_on_a_person.sql|select exists (select 1 from pg_proc where proname = 'search_said' and pronamespace = 'public'::regnamespace and pg_get_function_identity_arguments(oid) like '%p_before%')"
   "20261110000000_answers_to_your_reply_are_mail.sql|select to_regclass('public.answers') is not null"
+  "20261110010000_push.sql|select to_regclass('public.push_subscriptions') is not null"
 )
 
 probe_for() {

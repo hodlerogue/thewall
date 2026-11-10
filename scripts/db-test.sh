@@ -182,7 +182,11 @@ psql -d "${old}" -v ON_ERROR_STOP=1 -q -c "
           '50000000-0000-4000-8000-000000000001');
   insert into public.posts (room_slug, post_no, author_id, body)
   values ('pulsechain', 1, '50000000-0000-4000-8000-000000000002', 'move test: first post in a room somebody made');
-  update public.rooms set next_post_no = 2 where slug = 'pulsechain';"
+  update public.rooms set next_post_no = 2 where slug = 'pulsechain';
+
+  insert into public.push_subscriptions (endpoint, profile_id, p256dh, auth)
+  values ('https://fcm.googleapis.com/fcm/send/move-test',
+          '50000000-0000-4000-8000-000000000001', 'k', 'a');"
 
 move="${root}/scripts/db-move.sql"
 section() { awk -v start="^-- PART $1" -v stop="^-- PART $2" '$0 ~ start {on=1} stop != "^-- PART " && $0 ~ stop {exit} on' "${move}"; }

@@ -237,6 +237,20 @@ select
 from public.notify_settings n
 order by n.profile_id;
 
+-- Devices that asked for alerts. `push_settings.kick_url` is deliberately left
+-- behind: nothing on the new project should signal until it is set there.
+select
+  'insert into public.push_subscriptions (endpoint, profile_id, p256dh, auth, created_at, last_used_at) values (' ||
+  quote_literal(s.endpoint) || ',' ||
+  quote_literal(s.profile_id::text) || '::uuid,' ||
+  quote_literal(s.p256dh) || ',' ||
+  quote_literal(s.auth) || ',' ||
+  quote_literal(s.created_at::text) || '::timestamptz,' ||
+  quote_literal(s.last_used_at::text) || '::timestamptz)' ||
+  ' on conflict (endpoint) do nothing;'
+from public.push_subscriptions s
+order by s.endpoint;
+
 
 -- ============================================================================
 -- PART TWO — run this on the NEW project, AFTER pasting part one's output.
@@ -301,6 +315,8 @@ union all
 select 'names released', count(*) from public.name_history
 union all
 select 'email opt-ins', count(*) from public.notify_settings where daily
+union all
+select 'alert devices', count(*) from public.push_subscriptions
 order by what;
 
 -- Fingerprints. Compare these two lines on both sides; they must be identical.

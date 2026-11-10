@@ -2711,8 +2711,9 @@ select tests.ok(
        and not has_function_privilege('anon', p.oid, 'execute')
   ) = 'admin_resolve/4,admin_review/0,admin_threshold/1,change_name/1,create_post/2,'
       || 'create_reply/4,create_room/3,describe_room/2,is_admin/0,mail/0,mail_count/0,'
-      || 'mark_mail_seen/0,notify_state/0,report_content/4,set_notify/1',
-  'and signing in buys exactly these fifteen functions, and nothing else — the admin ones check admins themselves'
+      || 'mark_mail_seen/0,notify_state/0,push_state/1,push_subscribe/3,push_touch/1,'
+      || 'push_unsubscribe/1,push_unsubscribe_all/0,report_content/4,set_notify/1',
+  'and signing in buys exactly these twenty functions, and nothing else — the admin ones check admins themselves'
 );
 
 -- describe_room — a room's maker changing what it says it is for ---------------
@@ -3231,6 +3232,257 @@ begin;
   set local role anon;
   select tests.raises($sql$select count(*) from public.answers$sql$, 'a browser cannot read the view directly');
 rollback;
+
+\echo ''
+\echo '§4.1, reversed — alerts (20261110010000)'
+
+\set sub  'b1b1b1b1-0000-4000-8000-000000000001'
+\set rep  'b1b1b1b1-0000-4000-8000-000000000002'
+\set bad  'b1b1b1b1-0000-4000-8000-000000000003'
+\set url1 'https://fcm.googleapis.com/fcm/send/one'
+
+-- Who is owed one. Every timestamp controlled, and all of it rolled back.
+begin;
+  insert into auth.users (id, aud, role, email) values
+    (:'sub', 'authenticated', 'authenticated', 'sub@mail.thewall.social'),
+    (:'rep', 'authenticated', 'authenticated', 'rep@mail.thewall.social');
+  insert into public.profiles (id, name, verified_at) values
+    (:'sub', 'pushsub', now()), (:'rep', 'pushrep', now());
+  update public.profiles set mail_seen_at = now() - interval '1 day' where id = :'sub';
+  insert into public.push_subscriptions (endpoint, profile_id, p256dh, auth, created_at)
+  values (:'url1', :'sub', 'k', 'a', now() - interval '3 hours');
+  -- An hour old, so the thirty do not count against the contribution limit when
+  -- this person replies below. Only the replies' times matter here.
+  insert into public.posts (room_slug, post_no, author_id, body, created_at)
+  select 'poker', 7600 + n, :'sub', 'thread ' || n, now() - interval '1 hour' from generate_series(1, 30) n;
+
+  create function pg_temp.say (p_post int, p_ago interval, p_body text default 'hello', p_author uuid default 'b1b1b1b1-0000-4000-8000-000000000002')
+  returns void language sql as $f$
+    insert into public.replies (post_id, author_id, body, created_at)
+    select id, p_author, p_body, now() - p_ago from public.posts where post_no = p_post;
+  $f$;
+
+  select pg_temp.say(7601, interval '3 minutes');
+  select tests.ok((select count(*) from public.claim_pushes ()) = 1, 'a new reply is owed an alert');
+  select tests.ok(
+    (select count(*) from public.claim_pushes ()) = 0,
+    'and only once: claiming it marks it'
+  );
+
+  -- Same thread, inside the window: bundled, then and later.
+  select pg_temp.say(7601, interval '1 minute');
+  select tests.ok((select count(*) from public.claim_pushes ()) = 0, 'a burst on one thread is one alert');
+  update public.push_alerts set alerted_at = now() - interval '9 minutes';
+  select tests.ok((select count(*) from public.claim_pushes ()) = 0, 'and a bundled reply never comes back as a late alert');
+
+  -- After the window a new reply is a new burst.
+  update public.push_alerts set alerted_at = now() - interval '11 minutes';
+  select pg_temp.say(7601, interval '0 minutes');
+  select tests.ok((select count(*) from public.claim_pushes ()) = 1, 'ten minutes on, a new reply alerts again');
+
+  -- What it says.
+  delete from public.push_alerts;
+  select tests.ok(
+    (select post_no = 7601 and room = 'poker'::citext and unread = 3
+       and devices -> 0 ->> 'endpoint' = 'https://fcm.googleapis.com/fcm/send/one'
+       from public.claim_pushes ()),
+    'it names the thread, the count and the device'
+  );
+  select tests.ok(
+    pg_get_function_result('public.claim_pushes(integer)'::regprocedure) !~* 'body|author|name',
+    'and has no words or names to give the sender'
+  );
+
+  -- Who is not.
+  select pg_temp.say(7602, interval '1 minute', 'mine', :'sub');
+  select pg_temp.say(7603, interval '3 hours');
+  select tests.ok((select count(*) from public.claim_pushes ()) = 0, 'not your own reply, and not one older than two hours');
+  update public.push_subscriptions set created_at = now();
+  select pg_temp.say(7604, interval '1 minute');
+  select tests.ok((select count(*) from public.claim_pushes ()) = 0, 'not one from before you asked');
+  update public.push_subscriptions set created_at = now() - interval '3 hours';
+  delete from public.push_alerts;
+  update public.profiles set mail_seen_at = now() where id = :'sub';
+  select tests.ok((select count(*) from public.claim_pushes ()) = 0, 'not one you have already read');
+  update public.profiles set mail_seen_at = now() - interval '1 day' where id = :'sub';
+  update public.replies set hidden_at = now() where post_id in (select id from public.posts where post_no between 7601 and 7604);
+  select tests.ok((select count(*) from public.claim_pushes ()) = 0, 'not a hidden one');
+  update public.replies set hidden_at = null where post_id in (select id from public.posts where post_no between 7601 and 7604);
+  delete from public.push_alerts;
+  update public.profiles set verified_at = null where id = :'sub';
+  select tests.ok((select count(*) from public.claim_pushes ()) = 0, 'not to somebody unverified');
+  update public.profiles set verified_at = now(), banned_at = now() where id = :'sub';
+  select tests.ok((select count(*) from public.claim_pushes ()) = 0, 'not to somebody banned');
+  update public.profiles set banned_at = null where id = :'sub';
+
+  -- A direct answer to your reply counts, on somebody else's post.
+  delete from public.replies where post_id in (select id from public.posts where post_no between 7601 and 7604);
+  insert into public.posts (room_slug, post_no, author_id, body) values ('poker', 7640, :'rep', 'theirs');
+  select pg_temp.say(7640, interval '5 minutes', 'my reply', :'sub');
+  insert into public.replies (post_id, author_id, body, to_reply_no)
+  select id, :'rep', 'answering it', 1 from public.posts where post_no = 7640;
+  select tests.ok((select count(*) from public.claim_pushes () where post_no = 7640) = 1, 'a direct answer to your reply alerts you');
+
+  -- The ceiling.
+  delete from public.push_alerts;
+  insert into public.push_alerts (profile_id, post_id)
+  select :'sub', id from public.posts where post_no between 7610 and 7628;
+  select pg_temp.say(7605, interval '2 minutes');
+  select pg_temp.say(7606, interval '1 minute');
+  select tests.ok(
+    (select array_agg(post_no) from public.claim_pushes ()) = array[7605],
+    'twenty an hour, and the twenty-first waits'
+  );
+  select tests.ok((select count(*) from public.claim_pushes ()) = 0, 'and the ceiling holds');
+rollback;
+
+-- Who may do what, and which addresses are allowed.
+begin;
+  insert into auth.users (id, aud, role, email) values
+    (:'sub', 'authenticated', 'authenticated', 'sub@mail.thewall.social'),
+    (:'rep', 'authenticated', 'authenticated', 'rep@mail.thewall.social'),
+    (:'bad', 'authenticated', 'authenticated', 'bad@mail.thewall.social');
+  insert into public.profiles (id, name, verified_at) values
+    (:'sub', 'pushsub', now()), (:'rep', 'pushrep', now()), (:'bad', 'pushbad', null);
+
+  set local role authenticated;
+  set local request.jwt.claim.sub = :'sub';
+  select tests.ok(public.push_subscribe (:'url1', 'k', 'a') = false, 'a device can sign up for alerts');
+  select tests.ok(
+    (select verified and devices = 1 and this_device from public.push_state (:'url1')),
+    'and is reported as signed up'
+  );
+  select tests.raises($sql$select public.push_subscribe ('https://example.com/steal', 'k', 'a')$sql$,
+    'an address that is not a push service is refused');
+  select tests.raises($sql$select public.push_subscribe ('http://fcm.googleapis.com/x', 'k', 'a')$sql$,
+    'and so is one without https');
+  select tests.raises($sql$select public.push_subscribe ('https://fcm.googleapis.com.evil.test/x', 'k', 'a')$sql$,
+    'and so is a lookalike host');
+  select tests.ok(public.push_subscribe ('https://web.push.apple.com/two', 'k', 'a') = false, 'apple is allowed');
+  select tests.ok(public.push_subscribe ('https://updates.push.services.mozilla.com/three', 'k', 'a') = false, 'mozilla is allowed');
+  select tests.ok(public.push_subscribe ('https://wns2-by3p.notify.windows.com/four', 'k', 'a') = false, 'windows is allowed');
+  select tests.ok(public.push_subscribe ('https://fcm.googleapis.com/fcm/send/five', 'k', 'a') = false, 'five devices is fine');
+
+  set local role postgres;
+  update public.push_subscriptions set last_used_at = now() - interval '1 day' where endpoint = :'url1';
+  set local role authenticated;
+  select tests.ok(public.push_subscribe ('https://fcm.googleapis.com/fcm/send/six', 'k', 'a') = true, 'a sixth says it replaced one');
+  select tests.ok(
+    (select devices = 5 and not this_device from public.push_state (:'url1')),
+    'and the one used longest ago is the one that went'
+  );
+
+  -- Somebody else's device is not yours to touch, until the browser is yours.
+  set local request.jwt.claim.sub = :'rep';
+  select public.push_unsubscribe ('https://fcm.googleapis.com/fcm/send/six');
+  set local role postgres;
+  select tests.ok((select count(*) from public.push_subscriptions where endpoint = 'https://fcm.googleapis.com/fcm/send/six') = 1,
+    'you cannot remove somebody else’s device');
+  set local role authenticated;
+  select public.push_subscribe ('https://fcm.googleapis.com/fcm/send/six', 'k', 'a');
+  set local role postgres;
+  select tests.ok((select profile_id = :'rep'::uuid from public.push_subscriptions where endpoint = 'https://fcm.googleapis.com/fcm/send/six'),
+    'a browser that signs in as someone else moves to them');
+  set local role authenticated;
+  select public.push_unsubscribe ('https://fcm.googleapis.com/fcm/send/six');
+  select tests.ok((select devices = 0 from public.push_state (null)), 'and you can remove your own');
+
+  set local request.jwt.claim.sub = :'sub';
+  select public.push_unsubscribe_all ();
+  select tests.ok((select devices = 0 from public.push_state (null)), 'notify off removes every device');
+
+  set local request.jwt.claim.sub = :'bad';
+  select tests.raises($sql$select public.push_subscribe ('https://fcm.googleapis.com/x', 'k', 'a')$sql$,
+    'an unverified account cannot ask');
+
+  select tests.raises($sql$select * from public.claim_pushes ()$sql$, 'a browser cannot claim alerts');
+  select tests.raises($sql$select public.push_kick_allowed ()$sql$, 'or spend the kick allowance');
+  select tests.raises($sql$select public.drop_push_endpoint ('x')$sql$, 'or drop a device directly');
+  select tests.raises($sql$select count(*) from public.push_subscriptions$sql$, 'or read the keys');
+  select tests.raises($sql$select count(*) from public.push_alerts$sql$, 'or the alert log');
+  select tests.raises($sql$select count(*) from public.push_settings$sql$, 'or the settings');
+rollback;
+
+begin;
+  set local role anon;
+  select tests.raises($sql$select * from public.push_state (null)$sql$, 'a signed-out reader has no alert state');
+rollback;
+
+-- The signal. Never allowed to stop a reply.
+begin;
+  insert into auth.users (id, aud, role, email) values
+    (:'sub', 'authenticated', 'authenticated', 'sub@mail.thewall.social'),
+    (:'rep', 'authenticated', 'authenticated', 'rep@mail.thewall.social');
+  insert into public.profiles (id, name, verified_at) values (:'sub', 'pushsub', now()), (:'rep', 'pushrep', now());
+  insert into public.push_subscriptions (endpoint, profile_id, p256dh, auth) values (:'url1', :'sub', 'k', 'a');
+  insert into public.posts (room_slug, post_no, author_id, body)
+  values ('poker', 7700, :'sub', 'signalled'), ('poker', 7701, '44444444-4444-4444-8444-444444444444', 'nobody asked');
+
+  create schema if not exists net;
+  create table net.calls (url text);
+  create function net.http_post (url text, body jsonb, headers jsonb, timeout_milliseconds integer)
+  returns bigint language plpgsql as $f$
+    begin insert into net.calls values (url); return 1; end;
+  $f$;
+
+  insert into public.replies (post_id, author_id, body)
+  select id, :'rep', 'one' from public.posts where post_no = 7700;
+  select tests.ok((select count(*) from net.calls) = 0, 'with no site address set, nothing signals');
+
+  update public.push_settings set kick_url = 'https://thewall.test/api/push/kick';
+  insert into public.replies (post_id, author_id, body)
+  select id, :'rep', 'two' from public.posts where post_no = 7700;
+  select tests.ok((select count(*) from net.calls where url like '%/api/push/kick') = 1, 'with one set, a reply signals');
+
+  insert into public.replies (post_id, author_id, body)
+  select id, :'rep', 'three' from public.posts where post_no = 7701;
+  select tests.ok((select count(*) from net.calls) = 1, 'and only when somebody it concerns has a device');
+
+  create or replace function net.http_post (url text, body jsonb, headers jsonb, timeout_milliseconds integer)
+  returns bigint language plpgsql as $f$
+    begin raise exception 'the network is on fire'; end;
+  $f$;
+  insert into public.replies (post_id, author_id, body)
+  select id, :'rep', 'four' from public.posts where post_no = 7700;
+  select tests.ok((select count(*) from public.replies where body = 'four') = 1, 'a failing signal does not stop the reply');
+
+  drop schema net cascade;
+  insert into public.replies (post_id, author_id, body)
+  select id, :'rep', 'five' from public.posts where post_no = 7700;
+  select tests.ok((select count(*) from public.replies where body = 'five') = 1, 'and neither does pg_net being missing');
+rollback;
+
+-- The allowance, and erasure.
+begin;
+  select tests.ok(
+    has_function_privilege('service_role', 'public.claim_pushes(integer)', 'execute')
+    and has_function_privilege('service_role', 'public.push_kick_allowed()', 'execute')
+    and has_function_privilege('service_role', 'public.drop_push_endpoint(text)', 'execute'),
+    'the server can claim, count kicks and drop dead devices'
+  );
+  update public.push_settings set window_started = now(), kicks = 59;
+  select tests.ok(public.push_kick_allowed (), 'the sixtieth kick in a minute is allowed');
+  select tests.ok(not public.push_kick_allowed (), 'and the sixty-first is not');
+  update public.push_settings set window_started = now() - interval '2 minutes';
+  select tests.ok(public.push_kick_allowed (), 'and a minute later it is again');
+
+  insert into auth.users (id, aud, role, email) values (:'sub', 'authenticated', 'authenticated', 'sub@mail.thewall.social');
+  insert into public.profiles (id, name, verified_at) values (:'sub', 'pushsub', now());
+  insert into public.push_subscriptions (endpoint, profile_id, p256dh, auth) values (:'url1', :'sub', 'k', 'a');
+  insert into public.posts (room_slug, post_no, author_id, body) values ('poker', 7800, :'sub', 'x');
+  insert into public.push_alerts (profile_id, post_id) select :'sub', id from public.posts where post_no = 7800;
+  select public.forget ('pushsub');
+  select tests.ok(
+    (select count(*) from public.push_subscriptions where profile_id = :'sub') = 0
+    and (select count(*) from public.push_alerts where profile_id = :'sub') = 0,
+    'forget removes devices and the alert log'
+  );
+rollback;
+
+select tests.ok(
+  (select kick_url is null from public.push_settings),
+  'the site address starts empty'
+);
 
 \echo ''
 \echo 'all schema tests passed'
