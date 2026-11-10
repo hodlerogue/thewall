@@ -26,7 +26,8 @@ MIGRATION_PROBES=(
   "20260805010000_terms_accepted.sql|select exists (select 1 from information_schema.columns where table_name = 'profiles' and column_name = 'terms_accepted_at')"
   # No new object — this one re-creates two functions. Probed by behaviour
   # instead: the fixed version joins rooms, so its definition mentions it.
-  "20260805020000_mail_respects_hiding.sql|select pg_get_functiondef('public.mail_count()'::regprocedure) like '%hidden_at%'"
+  # Or reads `answers`, which carries those filters since 20261110000000.
+  "20260805020000_mail_respects_hiding.sql|select pg_get_functiondef('public.mail_count()'::regprocedure) ~ 'hidden_at|answers'"
   "20260805030000_about_is_a_route.sql|select exists (select 1 from public.reserved_slugs where slug = 'about')"
   "20260805040000_feed.sql|select to_regproc('public.wall_feed') is not null"
   "20260805050000_insert_grants.sql|select not has_table_privilege('authenticated', 'public.profiles', 'insert')"
@@ -63,6 +64,7 @@ MIGRATION_PROBES=(
   "20261021000000_commons_says_what_it_is_for.sql|select gloss <> 'everything, briefly' from public.rooms where slug = 'commons'"
   "20261022000000_grown_rooms_leave_the_lobby.sql|select to_regproc('public.room_is_alive') is not null"
   "20261023000000_older_on_a_person.sql|select exists (select 1 from pg_proc where proname = 'search_said' and pronamespace = 'public'::regnamespace and pg_get_function_identity_arguments(oid) like '%p_before%')"
+  "20261110000000_answers_to_your_reply_are_mail.sql|select to_regclass('public.answers') is not null"
 )
 
 probe_for() {

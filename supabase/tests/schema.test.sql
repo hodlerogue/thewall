@@ -3160,4 +3160,77 @@ select tests.ok(
 );
 
 \echo ''
+\echo '§4.1 — an answer to your reply is mail (20261110000000)'
+
+-- Its own three people with every timestamp controlled: everybody in the seed
+-- has replies at assorted recent ages, and the digest's filters have passed
+-- against a broken function before for exactly that reason.
+begin;
+  insert into auth.users (id, aud, role, email) values
+    ('a1a1a1a1-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'asker@mail.thewall.social'),
+    ('a1a1a1a1-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'replier@mail.thewall.social'),
+    ('a1a1a1a1-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'answerer@mail.thewall.social');
+  insert into public.profiles (id, name, verified_at) values
+    ('a1a1a1a1-0000-4000-8000-000000000001', 'mailasker', now()),
+    ('a1a1a1a1-0000-4000-8000-000000000002', 'mailreplier', now()),
+    ('a1a1a1a1-0000-4000-8000-000000000003', 'mailanswerer', now());
+  update public.profiles set mail_seen_at = now() - interval '1 day'
+   where name in ('mailasker', 'mailreplier', 'mailanswerer');
+
+  insert into public.posts (room_slug, post_no, author_id, body)
+  values ('poker', 7500, 'a1a1a1a1-0000-4000-8000-000000000001', 'the post');
+
+  -- 1: the replier answers the post. 2: the answerer answers reply 1.
+  -- 3: the answerer answers the post, which is not for the replier.
+  insert into public.replies (post_id, author_id, body)
+  select id, 'a1a1a1a1-0000-4000-8000-000000000002', 'the reply' from public.posts where post_no = 7500;
+  insert into public.replies (post_id, author_id, body, to_reply_no)
+  select id, 'a1a1a1a1-0000-4000-8000-000000000003', 'the direct answer', 1 from public.posts where post_no = 7500;
+  insert into public.replies (post_id, author_id, body)
+  select id, 'a1a1a1a1-0000-4000-8000-000000000003', 'to the post, not to you' from public.posts where post_no = 7500;
+  -- 4: the replier answers their own reply, which is nobody's mail but the post's.
+  insert into public.replies (post_id, author_id, body, to_reply_no)
+  select id, 'a1a1a1a1-0000-4000-8000-000000000002', 'answering myself', 1 from public.posts where post_no = 7500;
+
+  select tests.ok(
+    (select count(*) from public.pending_digests () where name = 'mailreplier' and unread = 1) = 1,
+    'the daily email counts a direct answer to your reply'
+  );
+
+  set local role authenticated;
+  set local request.jwt.claim.sub = 'a1a1a1a1-0000-4000-8000-000000000002';
+  select tests.ok(public.mail_count () = 1, 'and so does the badge, and only that one');
+  select tests.ok(
+    (select array_agg(body) from public.mail ()) = array['the direct answer'],
+    'and so does mail'
+  );
+
+  set local request.jwt.claim.sub = 'a1a1a1a1-0000-4000-8000-000000000001';
+  select tests.ok(
+    public.mail_count () = 4,
+    'the post’s author still gets every reply, once each'
+  );
+
+  -- An answer to your reply under your own post is one piece of mail.
+  set local role postgres;
+  insert into public.replies (post_id, author_id, body)
+  select id, 'a1a1a1a1-0000-4000-8000-000000000001', 'the author joins in' from public.posts where post_no = 7500;
+  insert into public.replies (post_id, author_id, body, to_reply_no)
+  select id, 'a1a1a1a1-0000-4000-8000-000000000003', 'answering the author', 5 from public.posts where post_no = 7500;
+  set local role authenticated;
+  select tests.ok(public.mail_count () = 5, 'an answer under your own post counts once, and your own reply not at all');
+
+  set local role postgres;
+  update public.replies set hidden_at = now() where body = 'the direct answer';
+  set local role authenticated;
+  set local request.jwt.claim.sub = 'a1a1a1a1-0000-4000-8000-000000000002';
+  select tests.ok(public.mail_count () = 0, 'a hidden answer is nobody’s mail');
+rollback;
+
+begin;
+  set local role anon;
+  select tests.raises($sql$select count(*) from public.answers$sql$, 'a browser cannot read the view directly');
+rollback;
+
+\echo ''
 \echo 'all schema tests passed'

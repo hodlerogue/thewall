@@ -12,7 +12,7 @@ these fail silently — the site keeps loading and one feature is quietly dead.
 ## 1. The database
 
 Your project was set up when there were three migrations. There are now
-thirty-two. What the rest add: the column-scoped grants that close two console
+thirty-three. What the rest add: the column-scoped grants that close two console
 bypasses, mail, the kill switch, rename, erasure, walls, rooms people make, the
 feed, three more rooms, the daily email, rooms that grew out of a room, that
 email being on by default, never mailing an address that cannot receive, a
@@ -27,6 +27,7 @@ saying "everything, briefly"), rooms that grew out of another room leaving the
 lobby (`20261022000000`; until it lands they stay listed and nothing breaks),
 `older` on somebody's page and `find --limit` up to 100 (`20261023000000`; until
 it lands `older` there says it isn't switched on and everything else works),
+direct answers to your replies counted as mail (`20261110000000`),
 and the grant sweep below. **None of their features work until they are applied**, and none of
 them fail at build time — they fail in somebody's browser.
 
@@ -97,7 +98,7 @@ This is safe to run repeatedly now. On its first run against an existing project
 it probes for each migration, records the ones already there, and applies only
 the rest — nothing runs twice and nothing is skipped.
 
-**Worked when:** `db-check.sh` shows all thirty-two as `applied`, every room has
+**Worked when:** `db-check.sh` shows all thirty-three as `applied`, every room has
 something in the last two columns, and the anon role reads all five objects.
 
 ### Reports and the admin dashboard

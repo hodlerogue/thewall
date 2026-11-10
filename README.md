@@ -370,8 +370,9 @@ go music/12 to answer the newest.
 §4.1 is the doc's own highest-priority unsolved item — "no notification means no
 reason to return" — and its lean is specific enough to be implementation rather
 than design: a persistent count, `mail` to list them, pull-only, no push and no
-email. Unread is one column: replies to posts you wrote, newer than
-`profiles.mail_seen_at`, that you did not write yourself. Reading them is what
+email. Unread is one column: replies to posts you wrote, and direct answers to
+replies you wrote, newer than `profiles.mail_seen_at`, that you did not write
+yourself. Reading them is what
 clears the count, because in a pull-only design looking is the only signal there
 is. Each one carries its `room/id`, since a notification you cannot walk to is
 just an alert — and `go music/12` gets you there in one step.
