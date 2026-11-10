@@ -50,7 +50,7 @@ const LOBBY: Location = {}
 
 /** The short version, for the `about` command. Long enough to be honest. */
 export const ABOUT_SUMMARY: readonly string[] = [
-  'thewall is a social site with no feed, no likes and no algorithm. the whole interface is this prompt.',
+  'thewall is a social site with no algorithmic feed and no likes. the whole interface is this prompt.',
   'there are rooms. you walk into one, read what is there, and say something.',
   'reading needs no account. the first time you say something, you are asked for a name.',
   '',

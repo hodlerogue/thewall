@@ -159,7 +159,7 @@ test('somebody who has just arrived is told where to find out what this is', asy
   await expect(scrollback(page)).toContainText('new here? type about.')
 
   await type(page, 'about')
-  await expect(scrollback(page)).toContainText('no feed, no likes and no algorithm')
+  await expect(scrollback(page)).toContainText('no algorithmic feed and no likes')
   // And it says where the rest of it lives, rather than being a dead end.
   await expect(scrollback(page)).toContainText('/about')
 })
