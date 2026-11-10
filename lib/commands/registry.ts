@@ -1690,6 +1690,16 @@ export const COMMANDS: readonly Command[] = [
       if (context === 'person') return olderSaid(location.person!, env, session)
       const slug = location.room!
 
+      // The feed holds nothing of its own, so asking it for its oldest post
+      // finds none and reports an empty room above forty posts.
+      if (slug === FEED) {
+        return {
+          lines: [
+            { text: 'the feed doesn’t go back further. for further back from one person: go ~name, then older.', tone: 'faint' },
+          ],
+        }
+      }
+
       /*
        * The cursor, or a round trip to find one.
        *
