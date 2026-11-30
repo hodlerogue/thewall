@@ -113,6 +113,49 @@ const HOME_SCREEN: Line[] = [
 ]
 
 /**
+ * Where this browser keeps the switch for notifications, in a phrase that can
+ * follow "to allow them:". A site cannot open that switch or ask again once it
+ * has been refused, so this is the only useful thing left to say.
+ */
+function howToAllow(): string {
+  if (isIOS()) return 'settings › notifications › thewall, and turn on allow notifications'
+  if (typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent)) {
+    return 'tap the icon left of the address, then permissions, and turn notifications on'
+  }
+  return 'click the icon left of the address and set notifications to allow'
+}
+
+/** The browser said no, or says no without asking. Not the person: they said y. */
+function blocked(): Line[] {
+  return [
+    { text: 'your browser is blocking notifications for thewall.social, so it won’t ask.', tone: 'faint' },
+    { text: `to allow them: ${howToAllow()}. then type notify push on.`, tone: 'faint' },
+  ]
+}
+
+/**
+ * Asked, and no answer came back. That is a dismissed prompt, or a browser that
+ * quietly declined to show one — and from a page the two look identical, so
+ * this says both rather than guess.
+ */
+function unanswered(): Line[] {
+  return [
+    { text: 'the browser gave no answer, so alerts are still off.', tone: 'faint' },
+    {
+      text: `if it didn’t ask, it’s holding notifications back for this site. to allow them: ${howToAllow()}. then type notify push on.`,
+      tone: 'faint',
+    },
+  ]
+}
+
+/** A browser that cannot have alerts at all, said for the one case with a fix. */
+function cannot(): Line[] {
+  return isIOS()
+    ? [{ text: 'alerts on an iphone need ios 16.4 or later.', tone: 'faint' }]
+    : [{ text: 'this browser can’t show alerts. a current chrome, edge, firefox or safari can.', tone: 'faint' }]
+}
+
+/**
  * Turn alerts on for this device.
  *
  * The browser's question is asked before anything is awaited, and that order is
@@ -123,23 +166,18 @@ const HOME_SCREEN: Line[] = [
 export async function turnOn(env: Env): Promise<Line[]> {
   const where = support()
   if (where === 'home-screen') return HOME_SCREEN
-  if (where === 'none') return [{ text: 'this browser can’t show alerts.', tone: 'faint' }]
+  if (where === 'none') return cannot()
   if (ready !== true) return NOT_YET
+  // Refused before: the browser will not ask, so neither do we.
+  if (Notification.permission === 'denied') return blocked()
 
   const answer =
     Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission()
   const permission = await answer
   remember()
 
-  if (permission === 'denied') {
-    return [
-      { text: 'alerts are blocked for this site.', tone: 'faint' },
-      { text: 'the browser won’t ask again — allowing them is in its site settings.', tone: 'faint' },
-    ]
-  }
-  if (permission !== 'granted') {
-    return [{ text: 'no alerts, then. notify push on asks again.', tone: 'faint' }]
-  }
+  if (permission === 'denied') return blocked()
+  if (permission !== 'granted') return unanswered()
 
   const worker = await registration()
   if (!worker) return [{ text: 'couldn’t set up alerts in this browser just now. try again in a moment.', tone: 'error' }]
@@ -202,8 +240,17 @@ export async function forgetThisDevice(env: Env): Promise<void> {
 /** What `notify` says about alerts, or nothing where they cannot exist. */
 export async function deviceLines(env: Env): Promise<Line[]> {
   const where = support()
-  if (where === 'none' || !(await probe())) return []
+  if (!(await probe())) return []
+  // Only an iphone has an answer worth giving; other browsers that cannot have
+  // alerts are not told about them.
+  if (where === 'none') return isIOS() ? [{ text: 'alerts: this iphone needs ios 16.4 or later.', tone: 'faint' }] : []
   if (where === 'home-screen') return [{ text: 'alerts: on an iphone, add this to your home screen first.', tone: 'faint' }]
+  if (Notification.permission === 'denied') {
+    return [
+      { text: 'alerts: blocked by this browser for thewall.social.', tone: 'faint' },
+      { text: `to allow them: ${howToAllow()}. then type notify push on.`, tone: 'faint' },
+    ]
+  }
   const subscription = await thisDevice()
   const state = await env.pushState(subscription?.endpoint ?? null)
   if (!state) return []

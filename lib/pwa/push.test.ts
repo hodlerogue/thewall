@@ -12,6 +12,7 @@ import type { Line, Location } from '@/lib/shell/types'
  */
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14) Chrome/120'
+const DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120 Safari/537.36'
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari'
 const MUSIC: Location = { room: 'music' }
 const text = (lines: Line[]) => lines.map((l) => l.text).join('\n')
@@ -191,10 +192,13 @@ describe('notify, for alerts', () => {
 
   it('says when the browser has been told no', async () => {
     browser({ permission: 'denied' })
-    requestPermission.mockResolvedValue('denied')
     const { run } = site()
     await run('notify', MUSIC)
-    expect(text((await run('notify push on', MUSIC)).lines)).toContain('blocked')
+    const out = text((await run('notify push on', MUSIC)).lines)
+    expect(out).toContain('your browser is blocking notifications for thewall.social, so it won’t ask.')
+    expect(out).not.toContain('asks again')
+    // Already refused, so the browser is not asked at all.
+    expect(requestPermission).not.toHaveBeenCalled()
   })
 
   it('notify push off is this device only', async () => {
@@ -246,3 +250,73 @@ describe('turnOn without a key in the build', () => {
     expect(requestPermission).not.toHaveBeenCalled()
   })
 })
+
+describe('y, when the browser will not give alerts', () => {
+  const offered = async (answer: string) => {
+    requestPermission.mockResolvedValue(answer)
+    const { run } = site()
+    await run('say hello', MUSIC)
+    return text((await run('y', MUSIC)).lines)
+  }
+
+  it('the browser refusing is not the person saying no', async () => {
+    browser({ ua: DESKTOP })
+    const out = await offered('denied')
+    expect(out).toContain('your browser is blocking notifications for thewall.social, so it won’t ask.')
+    expect(out).toContain('click the icon left of the address and set notifications to allow. then type notify push on.')
+    expect(out).not.toMatch(/no alerts, then|asks again/)
+  })
+
+  it('no answer says so, and where to look if it never asked', async () => {
+    const out = await offered('default')
+    expect(out).toContain('the browser gave no answer, so alerts are still off.')
+    expect(out).toContain('if it didn’t ask, it’s holding notifications back for this site.')
+    expect(out).not.toMatch(/no alerts, then|asks again/)
+  })
+
+  it('names where the switch is on android', async () => {
+    browser({ ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/120 Mobile' })
+    expect(await offered('denied')).toContain('tap the icon left of the address, then permissions, and turn notifications on')
+  })
+
+  it('and on an iphone home screen app', async () => {
+    browser({ ua: IPHONE, standalone: true })
+    expect(await offered('denied')).toContain('settings › notifications › thewall, and turn on allow notifications')
+  })
+
+  it('n is still just no', async () => {
+    const { run } = site()
+    await run('say hello', MUSIC)
+    expect(text((await run('n', MUSIC)).lines)).toBe('no alerts, then. notify push on, if you change your mind.')
+  })
+})
+
+describe('notify push on, when alerts cannot exist here', () => {
+  it('an iphone in safari is told about the home screen', async () => {
+    browser({ ua: IPHONE, capable: false })
+    expect(text((await site().run('notify push on', MUSIC)).lines)).toMatch(/home screen first \(ios 16\.4 or later\)/)
+  })
+
+  it('an iphone app too old for alerts is told which version', async () => {
+    browser({ ua: IPHONE, capable: false, standalone: true })
+    expect(text((await site().run('notify push on', MUSIC)).lines)).toBe('alerts on an iphone need ios 16.4 or later.')
+  })
+
+  it('another browser is told which ones can', async () => {
+    browser({ capable: false })
+    expect(text((await site().run('notify push on', MUSIC)).lines)).toBe(
+      'this browser can’t show alerts. a current chrome, edge, firefox or safari can.',
+    )
+  })
+})
+
+describe('notify, when this browser blocks alerts', () => {
+  it('says blocked, and where to allow them', async () => {
+    browser({ ua: DESKTOP, permission: 'denied' })
+    const out = text((await site().run('notify', MUSIC)).lines)
+    expect(out).toContain('alerts: blocked by this browser for thewall.social.')
+    expect(out).toContain('to allow them: click the icon left of the address and set notifications to allow. then type notify push on.')
+    expect(out).not.toContain('notify push on asks')
+  })
+})
+
