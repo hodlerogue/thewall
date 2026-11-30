@@ -7,6 +7,7 @@ import {
   OWN_WALL_CHIPS,
 } from '@/lib/commands/registry'
 import type { Env } from '@/lib/shell/env'
+import { offerAfterSaying } from '@/lib/pwa/push'
 import type { Session } from '@/lib/shell/session'
 import type { Chip, Context, Line, Location, RunOptions, RunResult, Runner } from '@/lib/shell/types'
 import { contextOf } from '@/lib/shell/types'
@@ -115,13 +116,31 @@ export function createRunner(
      * noticed. It cancels the question, says so, and runs. A bare command word
      * stays an answer (somebody may be called `look`) and is confirmed as one.
      */
+    /*
+     * An offer first, and before anything is awaited: `y` may have to ask the
+     * browser a question that it only allows straight after a key press. Any
+     * other line clears the offer and carries on below as itself.
+     */
+    if (options?.typed !== false) {
+      const offered = session.takeOffer(input)
+      if (offered) return answer({ lines: await offered })
+    }
+
     let left: Line[] = []
     if (session.asksForName() && options?.typed !== false && /\s/.test(input.trim())) {
       const meant = parse(input)
       if (meant?.command && meant.command.verb !== 'login') left = session.cancel()
     }
-    const out = (result: RunResult) =>
-      answer(left.length ? { ...result, lines: [...left, ...result.lines] } : result)
+    /*
+     * After something that can be answered, perhaps offer alerts. Here rather
+     * than in `say` and `reply` because it is about what landed, and `write`
+     * finishes through the question path below.
+     */
+    const out = async (result: RunResult) => {
+      const offer = session.takeSaid() ? await offerAfterSaying(env, session).catch(() => []) : []
+      const lines = [...left, ...result.lines, ...offer]
+      return answer(lines.length === result.lines.length ? result : { ...result, lines })
+    }
 
     if (session.isAsking() && options?.typed !== false) {
       const { lines, identity, retry, location: moved, answered } = await session.answer(input)

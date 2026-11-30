@@ -35,6 +35,7 @@ import { ABOUT_SUMMARY } from '@/lib/guide/about'
 import { FEEDBACK_ROOM } from '@/lib/support/widget'
 import { PRIVACY, TERMS } from '@/lib/legal/documents'
 import { offerInstall } from '@/lib/pwa/install'
+import { deviceLines, forgetThisDevice, turnOffEverywhere, turnOffHere, turnOn } from '@/lib/pwa/push'
 import { hintsOn, setHints } from '@/lib/shell/hints'
 import { DEFAULT_THEME, THEMES, findTheme, meantTheme } from '@/lib/shell/themes'
 import { pathToLocation } from '@/lib/shell/types'
@@ -2034,7 +2035,7 @@ export const COMMANDS: readonly Command[] = [
     contexts: ALL,
     gloss: () => 'replies waiting for you',
     detail: () =>
-      'shows replies to things you said, each with the address to walk to — oldest at the top, so the newest is the one nearest the prompt. reading them clears the count. nothing is pushed and nothing chases you; notify on adds one email a day if you want one.',
+      'shows replies to things you said, each with the address to walk to — oldest at the top, so the newest is the one nearest the prompt. reading them clears the count. nothing arrives unless you asked: notify on is one email a day, and notify push on is an alert on this device.',
     insert: () => 'mail',
     wrongContext: () => '',
     async run({ env, session, location }) {
@@ -2157,9 +2158,9 @@ export const COMMANDS: readonly Command[] = [
      * person scanning this list is much more likely to be looking for the way
      * out — and a gloss that reads as an offer hides it from them.
      */
-    gloss: () => 'the daily email, and how to stop it',
+    gloss: () => 'the daily email and alerts, and how to stop them',
     detail: () =>
-      'one email a day, and only on days somebody answered you — a quiet week is a silent week. it is on from the moment you have an account; notify off stops it, and so does the link at the bottom of any of them. nothing else is ever sent to you, there is no second kind of email to end up on, and your address is still never shown to anybody.',
+      'one email a day, and only on days somebody answered you — a quiet week is a silent week. it is on from the moment you have an account. alerts are separate and only if you ask, on each device: notify push on. they say that somebody answered you, never what or who, once per thread for ten minutes, and at most twenty an hour. notify off stops the email and every alert; notify email off just the email; notify push off just this device. nothing else is ever sent to you, and your address is never shown to anybody.',
     insert: () => 'notify ',
     wrongContext: () => '',
     async run({ arg, env, session }) {
@@ -2172,36 +2173,53 @@ export const COMMANDS: readonly Command[] = [
         }
       }
 
-      const word = arg.trim().toLowerCase()
+      const word = arg.trim().toLowerCase().replace(/\s+/g, ' ')
+
+      // First, and before anything is awaited: the browser only shows its
+      // question straight after the key press that typed this.
+      if (word === 'push on') return { lines: await turnOn(env) }
+      if (word === 'push off') return { lines: await turnOffHere(env) }
+      if (word === 'push') {
+        const lines = await deviceLines(env)
+        return { lines: lines.length ? lines : [{ text: 'alerts aren’t switched on here yet.', tone: 'faint' }] }
+      }
 
       // No argument is a question, not a toggle. Somebody typing `notify` to
       // find out where they stand should not have changed where they stand.
       if (word === '') {
         const on = await env.notifyState()
         return {
-          lines: on
-            ? [
-                // "Which is where everyone starts" because somebody reading
-                // this did not turn it on, and a bare "on" invites them to
-                // wonder what they clicked. Telling them it is the default is
-                // also the most honest place to mention the default at all.
-                { text: 'on, which is where everyone starts — one email a day, only when something is waiting.', tone: 'accent' },
-                { text: 'notify off stops it.', tone: 'faint' },
-              ]
-            : [
-                { text: 'off. nothing is emailed to you but a sign-in key when you ask for one.', tone: 'faint' },
-                { text: 'notify on starts it again — one a day, only on days somebody answered you.', tone: 'faint' },
-              ],
+          lines: [
+            ...(on
+              ? [
+                  // "Which is where everyone starts" because somebody reading
+                  // this did not turn it on, and a bare "on" invites them to
+                  // wonder what they clicked.
+                  { text: 'on, which is where everyone starts — one email a day, only when something is waiting.', tone: 'accent' as const },
+                  { text: 'notify off stops it.', tone: 'faint' as const },
+                ]
+              : [
+                  { text: 'off. nothing is emailed to you but a sign-in key when you ask for one.', tone: 'faint' as const },
+                  { text: 'notify on starts it again — one a day, only on days somebody answered you.', tone: 'faint' as const },
+                ]),
+            ...(await deviceLines(env).catch(() => [])),
+          ],
         }
       }
 
-      if (!/^(on|off|yes|no|stop)$/.test(word)) {
-        return error(`notify on, or notify off. not "${arg}".`)
+      const email = word.startsWith('email ')
+      const choice = email ? word.slice('email '.length) : word
+      if (!/^(on|off|yes|no|stop)$/.test(choice)) {
+        return error(`notify on, or notify off — or notify push on, notify push off. not "${arg}".`)
       }
 
-      const on = word === 'on' || word === 'yes'
+      const on = choice === 'on' || choice === 'yes'
       const result = await env.setNotify(on)
       if (!result.ok) return error(result.reason)
+
+      // `notify off` means quiet, so it stops alerts on every device too.
+      // `notify on` does not turn them back on: each device has to be asked.
+      if (!on && !email) await turnOffEverywhere(env).catch(() => {})
 
       return {
         lines: on
@@ -2209,7 +2227,9 @@ export const COMMANDS: readonly Command[] = [
               { text: 'on. one email a day, and only when somebody has answered you.', tone: 'accent' },
               { text: 'every one of them has a link that turns this off, and notify off does too.', tone: 'faint' },
             ]
-          : [{ text: 'off. nothing more will be sent.', tone: 'accent' }],
+          : email
+            ? [{ text: 'off. no more email; alerts, if you have them, carry on.', tone: 'accent' }]
+            : [{ text: 'off. nothing more will be sent — no email, and no alerts on any device.', tone: 'accent' }],
       }
     },
   },
@@ -2428,7 +2448,9 @@ export const COMMANDS: readonly Command[] = [
       'signs this browser out. everything you have said stays exactly where it is — login <yourname> comes back to it. only this device: anything else you are signed in on is untouched.',
     insert: () => 'logout',
     wrongContext: () => '',
-    async run({ session }) {
+    async run({ env, session }) {
+      // Before signing out, while this browser can still say whose device it is.
+      if (session.name() !== null) await forgetThisDevice(env)
       const { lines, identity } = await session.signOut()
       // `identity` rather than nothing: the prompt says who you are, and it has
       // to stop saying it in the same breath. Returning `null` is what makes it

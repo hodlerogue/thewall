@@ -914,6 +914,7 @@ export class Session {
     this.pending = null
     this.explainedAddresses = false
     this.paging = null
+    this.offered = null
 
     return {
       lines: [
@@ -1070,8 +1071,62 @@ export class Session {
     return { lines, identity: result.name }
   }
 
-  /** The write path itself, used by `say` and by the held-message commit. */
+  /**
+   * A y-or-n offer that does not hold the prompt.
+   *
+   * Unlike a question, it never captures the next line: y and n answer it, and
+   * anything else clears it and runs as itself. Somebody who types `look` meant
+   * `look`, and has said "not now".
+   */
+  private offered: { yes: () => Promise<Line[]>; no: () => Line[] } | null = null
+
+  offer(yes: () => Promise<Line[]>, no: () => Line[]): void {
+    this.offered = { yes, no }
+  }
+
+  /**
+   * The answer, if this line was one. `yes` is called synchronously, before
+   * anything is awaited, because what it does may need the key press itself.
+   */
+  takeOffer(input: string): Promise<Line[]> | null {
+    const offer = this.offered
+    this.offered = null
+    if (!offer) return null
+    const said = input.trim().toLowerCase()
+    if (said === 'y' || said === 'yes') return offer.yes()
+    if (said === 'n' || said === 'no') return Promise.resolve(offer.no())
+    return null
+  }
+
+  /** Whether something just landed somewhere it can be answered. Read once. */
+  private saidAnswerable = false
+
+  takeSaid(): boolean {
+    const said = this.saidAnswerable
+    this.saidAnswerable = false
+    return said
+  }
+
+  /**
+   * The write path, used by `say` and by the held-message commit.
+   *
+   * Notes what it wrote for the alert offer: something that can be answered,
+   * so not commons, and not the sentence held across signup, whose screen is
+   * already full and whose author cannot have followed their key yet.
+   */
   async write(
+    location: Location,
+    body: string,
+    options: Parameters<Session['writeOnce']>[2] = {},
+  ): Promise<WriteResult> {
+    const result = await this.writeOnce(location, body, options)
+    if (!result.failed && options.addressed !== false && options.echoed !== false) {
+      this.saidAnswerable = true
+    }
+    return result
+  }
+
+  private async writeOnce(
     location: Location,
     body: string,
     /**

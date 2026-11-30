@@ -407,8 +407,9 @@ describe('§4.1 — mail is the reason to come back', () => {
      */
     const { run } = harness()
     const out = text((await run('what mail', { room: 'music' })).lines)
-    expect(out).toMatch(/nothing is pushed/)
+    expect(out).toMatch(/nothing arrives unless you asked/)
     expect(out).toMatch(/notify on/)
+    expect(out).toMatch(/notify push on/)
   })
 })
 

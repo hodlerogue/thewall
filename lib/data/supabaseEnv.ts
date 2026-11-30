@@ -273,6 +273,43 @@ export function supabaseEnv(client: SupabaseClient, live?: Live): Env {
       return { ok: true as const, on }
     },
 
+    async pushState(endpoint) {
+      const { data, error } = await client.rpc('push_state', { p_endpoint: endpoint })
+      // Missing function: no alerts migration yet. Missing row: not signed in.
+      if (error) return null
+      const row = (Array.isArray(data) ? data[0] : data) as
+        | { verified: boolean; devices: number; this_device: boolean }
+        | undefined
+      if (!row) return null
+      return { verified: row.verified, devices: Number(row.devices), thisDevice: row.this_device }
+    },
+
+    async pushSubscribe(device) {
+      const { data, error } = await client.rpc('push_subscribe', {
+        p_endpoint: device.endpoint,
+        p_key: device.key,
+        p_auth: device.auth,
+      })
+      if (error) {
+        if (/Could not find the function|schema cache|PGRST202/i.test(error.message)) {
+          return { ok: false as const, reason: 'alerts aren’t switched on here yet.' }
+        }
+        return { ok: false as const, reason: error.message || 'couldn’t turn alerts on just now.' }
+      }
+      return { ok: true as const, replaced: data === true }
+    },
+
+    // Best effort, all three: the device is going either way.
+    async pushUnsubscribe(endpoint) {
+      await client.rpc('push_unsubscribe', { p_endpoint: endpoint })
+    },
+    async pushOffEverywhere() {
+      await client.rpc('push_unsubscribe_all')
+    },
+    async pushTouch(endpoint) {
+      await client.rpc('push_touch', { p_endpoint: endpoint })
+    },
+
     async getPost(slug: string, id: number): Promise<Post | undefined> {
       const { data, error } = await client
         .from('posts')
