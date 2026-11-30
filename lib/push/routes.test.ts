@@ -96,3 +96,41 @@ describe('the hourly backstop', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('the daily email schedule', () => {
+  const load = async () => {
+    const file = '@/netlify/functions/daily-digest.mts'
+    return (await import(/* @vite-ignore */ file)) as {
+      default: () => Promise<Response>
+      config: { schedule: string }
+    }
+  }
+
+  it('runs at 8am in Phoenix, which is 15:00 UTC all year', async () => {
+    expect((await load()).config.schedule).toBe('0 15 * * *')
+  })
+
+  it('posts to the digest route with the secret from the environment', async () => {
+    vi.stubEnv('URL', 'https://thewall.example')
+    vi.stubEnv('DIGEST_SECRET', 'from-the-environment')
+    const fetched = vi.fn(async (_url: string, _init: RequestInit) => new Response(null, { status: 200 }))
+    vi.stubGlobal('fetch', fetched)
+    expect((await (await load()).default()).status).toBe(204)
+    expect(fetched).toHaveBeenCalledWith('https://thewall.example/api/digest', {
+      method: 'POST',
+      headers: { authorization: 'Bearer from-the-environment' },
+    })
+    vi.unstubAllGlobals()
+  })
+
+  it('does nothing without the secret', async () => {
+    vi.stubEnv('URL', 'https://thewall.example')
+    vi.stubEnv('DIGEST_SECRET', '')
+    const fetched = vi.fn()
+    vi.stubGlobal('fetch', fetched)
+    await (await load()).default()
+    expect(fetched).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+})
+
