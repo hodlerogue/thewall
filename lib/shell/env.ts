@@ -22,6 +22,13 @@ import type {
   RoomSummary,
 } from '@/lib/shell/model'
 
+export interface PushState {
+  verified: boolean
+  /** Every device this account has alerts on, this one included. */
+  devices: number
+  thisDevice: boolean
+}
+
 export interface Presence {
   names: string[]
   guests: number
@@ -126,6 +133,20 @@ export interface Env {
   notifyState(): Promise<boolean>
   setNotify(on: boolean): Promise<{ ok: true; on: boolean } | { ok: false; reason: string }>
   /**
+   * Alerts. `pushState` is null wherever this database cannot do them yet, which
+   * is also how the browser learns not to offer them. The rest quietly do
+   * nothing there.
+   */
+  pushState(endpoint: string | null): Promise<PushState | null>
+  pushSubscribe(device: {
+    endpoint: string
+    key: string
+    auth: string
+  }): Promise<{ ok: true; replaced: boolean } | { ok: false; reason: string }>
+  pushUnsubscribe(endpoint: string): Promise<void>
+  pushOffEverywhere(): Promise<void>
+  pushTouch(endpoint: string): Promise<void>
+  /**
    * §3.10 — somebody, as a view. The posts come back as hits, carrying their
    * real addresses, because a profile is a way back into rooms and not a room.
    */
@@ -169,6 +190,7 @@ export const RESERVED_SLUGS = new Map([
   ['feed', 'that is the wall feed'],
   ['unsubscribe', 'that is a route'],
   ['hello', 'that is a route'],
+  ['admin', 'that is a route'],
 ])
 
 /** §4.2's fade, matching the interval in the lobby query. */
@@ -546,6 +568,17 @@ export function fixtureEnv(
       notifying = on
       return { ok: true as const, on }
     },
+
+    // The demo sends nothing, so it has no alerts to offer.
+    async pushState() {
+      return null
+    },
+    async pushSubscribe() {
+      return { ok: false as const, reason: 'alerts aren’t switched on here yet.' }
+    },
+    async pushUnsubscribe() {},
+    async pushOffEverywhere() {},
+    async pushTouch() {},
 
     async searchPosts(query) {
       const hits = rooms

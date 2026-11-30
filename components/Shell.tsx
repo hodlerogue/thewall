@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react'
 import { Terminal } from '@/components/Terminal'
 import { createChipsFor, createRunner } from '@/lib/commands/run'
 import { createLive, type Live } from '@/lib/data/live'
+import { wake as wakeAlerts } from '@/lib/pwa/push'
 import { supabaseEnv } from '@/lib/data/supabaseEnv'
 import { httpSignupApi, supabaseWriter } from '@/lib/data/writer'
 import { demoWorld, fixtureSignup, fixtureWriter } from '@/lib/shell/demo'
 import { fixtureEnv, type Env } from '@/lib/shell/env'
-import { openingHint, startArrivalReads, type ArrivalReads } from '@/lib/shell/boot'
+import { openingHint, startArrivalReads, type ArrivalReads, signInCheckFailed } from '@/lib/shell/boot'
 import { describeError } from '@/lib/shell/errors'
 import { shouldSuggest, suggestion, watchForInstall } from '@/lib/pwa/install'
 import { renderFeed, renderPost, renderProfile, renderRoom, renderRoomList } from '@/lib/shell/render'
@@ -33,6 +34,7 @@ const DEFAULT_ROOM = 'commons'
 interface Boot {
   run: Runner
   mailCount: (() => Promise<number>) | undefined
+  wakeAlerts: (() => Promise<void>) | undefined
   initialMail: number
   chipsFor: (location: Location, name: string | null) => readonly Chip[]
   lines: Line[]
@@ -179,6 +181,14 @@ export function Shell({
       // Someone returning through a magic link is already signed in.
       if (client) {
         const { data: userData, error: userError } = await client.auth.getUser()
+        if (signInCheckFailed(userError)) {
+          if (cancelled) return
+          setFailure([
+            { text: 'couldn’t check whether you’re signed in.', tone: 'error' },
+            { text: 'the connection may have dropped. reload this page to try again.', tone: 'faint' },
+          ])
+          return
+        }
         // A missing session is the normal state here, not a failure — but a
         // failed profile read is, and silently demoting a returning user to
         // `guest` would ask them to sign up for a name they already own.
@@ -235,6 +245,9 @@ export function Shell({
         // person who just made an account. Terminal already declines to poll
         // while the name is null, which is the check that belongs there.
         mailCount: () => env.mailCount(),
+        // Whether alerts exist here, and which device this is. Not in the demo,
+        // which sends nothing.
+        wakeAlerts: useFixtures ? undefined : () => wakeAlerts(env),
         initialMail,
         location,
         name: existingName,
@@ -340,6 +353,7 @@ export function Shell({
       name={boot.name}
       subscribe={boot.subscribe}
       mailCount={boot.mailCount}
+      wakeAlerts={boot.wakeAlerts}
       initialMail={boot.initialMail}
     />
   )

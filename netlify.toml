@@ -24,7 +24,13 @@
   # SUPABASE_SERVICE_ROLE_KEY is deliberately NOT listed. It bypasses every
   # RLS policy in the schema, it must never reach the browser, and leaving it
   # scanned means the build fails loudly if it ever does.
-  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SITE_URL"
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SITE_URL,NEXT_PUBLIC_VAPID_PUBLIC_KEY"
+
+  # The public half of the alert keys. Public by design: every browser that
+  # signs up for alerts is handed it. Kept here rather than in the UI so deploy
+  # previews have it too. The private half is VAPID_PRIVATE_KEY, set in the UI
+  # and never written down here; without it alerts stay off.
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY = "BOeYsmWLTeF2wV0AC4L6XkU0O0ZPtfRTchvmYQibTadC7RZ1xewYBeeZKGk7-EhU2UVMj08nordXGe87QNz2DQ0"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

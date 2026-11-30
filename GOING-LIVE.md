@@ -12,7 +12,7 @@ these fail silently — the site keeps loading and one feature is quietly dead.
 ## 1. The database
 
 Your project was set up when there were three migrations. There are now
-thirty-two. What the rest add: the column-scoped grants that close two console
+thirty-four. What the rest add: the column-scoped grants that close two console
 bypasses, mail, the kill switch, rename, erasure, walls, rooms people make, the
 feed, three more rooms, the daily email, rooms that grew out of a room, that
 email being on by default, never mailing an address that cannot receive, a
@@ -27,6 +27,9 @@ saying "everything, briefly"), rooms that grew out of another room leaving the
 lobby (`20261022000000`; until it lands they stay listed and nothing breaks),
 `older` on somebody's page and `find --limit` up to 100 (`20261023000000`; until
 it lands `older` there says it isn't switched on and everything else works),
+direct answers to your replies counted as mail (`20261110000000`),
+alerts on your phone (`20261110010000`; until it lands, and until
+`VAPID_PRIVATE_KEY` is set, nobody is offered them — see 2b),
 and the grant sweep below. **None of their features work until they are applied**, and none of
 them fail at build time — they fail in somebody's browser.
 
@@ -97,7 +100,7 @@ This is safe to run repeatedly now. On its first run against an existing project
 it probes for each migration, records the ones already there, and applies only
 the rest — nothing runs twice and nothing is skipped.
 
-**Worked when:** `db-check.sh` shows all thirty-two as `applied`, every room has
+**Worked when:** `db-check.sh` shows all thirty-four as `applied`, every room has
 something in the last two columns, and the anon role reads all five objects.
 
 ### Reports and the admin dashboard
@@ -173,6 +176,12 @@ it is two `update`s and safe to re-run.
 | `RESEND_API_KEY` | from Resend | leave blank and keys go to the server log instead |
 | `MAIL_FROM` | `thewall <key@thewall.social>` | must be a verified domain at Resend |
 | `DIGEST_SECRET` | a long random string | leave it unset and the daily email route is **off**, not open |
+| `VAPID_PRIVATE_KEY` | the private half of the alert keys | **server only**. Unset, alerts are off and never offered |
+| `VAPID_SUBJECT` | optional, `mailto:you@...` | who push services can contact; defaults to the contact address |
+
+The public half of the alert keys, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, is in
+`netlify.toml`, not here, so previews have it too. The two halves must be a pair;
+replacing them stops every device's alerts until each asks again.
 
 `NEXT_PUBLIC_*` values are compiled into the browser bundle **at build time**.
 Adding one changes nothing until you redeploy. Set them first, then deploy.
@@ -208,7 +217,9 @@ on, delete the backfill statement in
 `20260808000000_notify_on_by_default.sql` before applying it — the file says
 which one and why.
 
-Point any scheduler at it once a day:
+`netlify/functions/daily-digest.mts` calls it every day at 15:00 UTC (8:00 in
+Phoenix). Netlify runs scheduled functions on the production deploy only. To
+run it by hand:
 
 ```
 curl -fsS -X POST https://thewall.social/api/digest \
@@ -228,6 +239,33 @@ are in.
 
 **Worked when:** running it by hand answers `{"sent":0,"due":0}` on a quiet
 site, and `401` without the header.
+
+---
+
+## 2b. Alerts
+
+Three things, in this order, and alerts stay off until all three are done.
+
+1. `VAPID_PRIVATE_KEY` in Netlify (section 2), and a deploy after it.
+2. The migration `20261110010000_push.sql`. It also enables `pg_net`, which the
+   database uses to signal a reply. If enabling fails, the migration says so in
+   a notice and replies simply do not signal; check with
+   `select extname from pg_extension where extname = 'pg_net';`
+3. The site address, which starts empty so no other database can signal
+   production:
+
+```
+update public.push_settings set kick_url = 'https://thewall.social/api/push/kick';
+```
+
+`netlify/functions/push-sweep.mts` calls the same route every hour as a
+backstop, since `pg_net` does not retry.
+
+**Worked when:** `curl -s https://thewall.social/api/push/status` answers
+`{"ready":true}`, a verified account is asked "want an alert…" after saying
+something in a room, and a reply from a second account shows an alert within a
+few seconds. On an iPhone that needs iOS 16.4 or later and the site on the home
+screen.
 
 ---
 

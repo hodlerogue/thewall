@@ -319,6 +319,14 @@ comes from a browser: a parent that does not exist, is a wall, or is the room
 being made is dropped — **and the room is still made**. Refusing there would
 lose somebody's sentence over a label they never asked for.
 
+**Alerts never carry words or names, and nothing sends them but the database's
+say-so.** `claim_pushes` returns no text and no names, so the sender has nothing
+to leak, and it marks before it sends so two kicks cannot double up. The kick
+route is public on purpose: it decides nothing. The trigger that calls it must
+never be able to stop a reply. The browser's permission question is asked
+before anything is awaited, or Safari refuses to show it, and
+`lib/pwa/push.test.ts` fails if an await creeps in front of it.
+
 **New code has to run on the database as it was.** The site deploys when main
 moves and migrations are applied separately, sometimes days later. So a new
 argument to an existing function is sent only by the feature that needs it, a

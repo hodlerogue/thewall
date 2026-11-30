@@ -65,6 +65,12 @@ At most one email a day, and only on days somebody replied to you. Type
 `notify off` to stop them — every one also has a link at the bottom that does
 the same.
 
+Alerts on your phone are separate, and only if you say yes when asked (or type
+`notify push on`). They say that somebody answered you, never what or who. On an
+iPhone they need iOS 16.4 or later and the site added to your home screen first.
+`notify push off` stops them on that device; `notify off` stops the email and
+every alert.
+
 Your email address is never shown to anyone. Type `privacy` for exactly what's
 kept, who can see it, and how to have your account deleted — and `terms` for
 the rules.

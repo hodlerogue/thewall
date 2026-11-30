@@ -1,5 +1,6 @@
+import { AuthApiError, AuthRetryableFetchError, AuthSessionMissingError } from '@supabase/supabase-js'
 import { describe, expect, it } from 'vitest'
-import { openingHint, startArrivalReads } from '@/lib/shell/boot'
+import { openingHint, startArrivalReads, signInCheckFailed } from '@/lib/shell/boot'
 import { fixtureEnv, type Env } from '@/lib/shell/env'
 import type { Location } from '@/lib/shell/types'
 
@@ -196,5 +197,24 @@ describe('the line that tells a newcomer what to type', () => {
     // A room called `onions` glossed "what you are growing" is how this was
     // learned the first time.
     expect(openingHint({} as Location)).toContain('a name from the list')
+  })
+})
+
+describe('whether the sign-in check failed', () => {
+  it('did, when the request never got an answer', () => {
+    expect(signInCheckFailed(new AuthRetryableFetchError('failed to fetch', 0))).toBe(true)
+  })
+
+  it('did, when the server broke', () => {
+    expect(signInCheckFailed(new AuthApiError('upstream', 503, undefined))).toBe(true)
+  })
+
+  it('did not, for a visitor with no session', () => {
+    expect(signInCheckFailed(new AuthSessionMissingError())).toBe(false)
+    expect(signInCheckFailed(null)).toBe(false)
+  })
+
+  it('did not, for a session the server refused', () => {
+    expect(signInCheckFailed(new AuthApiError('bad jwt', 403, 'bad_jwt'))).toBe(false)
   })
 })

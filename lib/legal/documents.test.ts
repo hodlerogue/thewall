@@ -52,7 +52,7 @@ describe('the privacy policy', () => {
   it('names every third party the code actually sends data to', () => {
     // If a processor is added to the stack and not added here, the policy
     // becomes a false statement rather than an incomplete one.
-    for (const processor of ['supabase', 'netlify', 'resend']) {
+    for (const processor of ['supabase', 'netlify', 'resend', 'apple', 'google', 'mozilla', 'microsoft']) {
       expect(full, processor).toContain(processor)
     }
   })
@@ -68,6 +68,7 @@ describe('the privacy policy', () => {
       'ip address',
       'rooms you opened',
       'when you agreed to the terms',
+      'alerts',
     ]) {
       expect(full, held).toContain(held)
     }

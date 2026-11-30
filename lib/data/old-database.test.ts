@@ -174,3 +174,31 @@ describe('what needs the new database waits, and says so', () => {
     expect(rejected).toEqual([])
   })
 })
+
+describe('alerts, before their migration', () => {
+  it('report that this database cannot do them, so nothing offers them', async () => {
+    const { client } = oldDatabase()
+    const env = supabaseEnv(client)
+    expect(await env.pushState('https://fcm.googleapis.com/fcm/send/x')).toBeNull()
+    expect(await env.pushSubscribe({ endpoint: 'https://fcm.googleapis.com/fcm/send/x', key: 'k', auth: 'a' })).toEqual({
+      ok: false,
+      reason: 'alerts aren’t switched on here yet.',
+    })
+  })
+
+  it('never stop logging out or turning the email off', async () => {
+    const { client } = oldDatabase()
+    const env = supabaseEnv(client)
+    await expect(env.pushUnsubscribe('https://fcm.googleapis.com/fcm/send/x')).resolves.toBeUndefined()
+    await expect(env.pushOffEverywhere()).resolves.toBeUndefined()
+    await expect(env.pushTouch('https://fcm.googleapis.com/fcm/send/x')).resolves.toBeUndefined()
+  })
+
+  it('leave notify saying what it always said', async () => {
+    const { client } = oldDatabase()
+    const run = createRunner(supabaseEnv(client), ['commons'], new Session({} as SignupApi, {} as Writer, 'marisol'))
+    const out = text((await run('notify', {})).lines)
+    expect(out).not.toMatch(/alerts/)
+  })
+})
+

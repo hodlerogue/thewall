@@ -42,6 +42,21 @@ done
 
 run "${root}/supabase/seed.sql"
 
+# Every probe has to say yes on a database with everything applied. One that
+# says no reports a migration as missing forever, and makes a first adoption
+# run it again.
+# shellcheck source=scripts/migrations.sh
+. "${root}/scripts/migrations.sh"
+wrong=0
+for entry in "${MIGRATION_PROBES[@]}"; do
+  if [ "$(psql -d "${db}" -tAc "${entry#*|}" 2>&1)" != "t" ]; then
+    echo "  FAILED: the probe for ${entry%%|*} does not recognise it as applied"
+    wrong=1
+  fi
+done
+[ "${wrong}" = "0" ] || exit 1
+echo "  ok    every migration's probe recognises it as applied"
+
 # Only the assertions and the section headings are interesting; psql's own
 # command tags are not.
 psql -d "${db}" -v ON_ERROR_STOP=1 -q -t -f "${root}/supabase/tests/schema.test.sql" 2>&1 |
@@ -167,7 +182,11 @@ psql -d "${old}" -v ON_ERROR_STOP=1 -q -c "
           '50000000-0000-4000-8000-000000000001');
   insert into public.posts (room_slug, post_no, author_id, body)
   values ('pulsechain', 1, '50000000-0000-4000-8000-000000000002', 'move test: first post in a room somebody made');
-  update public.rooms set next_post_no = 2 where slug = 'pulsechain';"
+  update public.rooms set next_post_no = 2 where slug = 'pulsechain';
+
+  insert into public.push_subscriptions (endpoint, profile_id, p256dh, auth)
+  values ('https://fcm.googleapis.com/fcm/send/move-test',
+          '50000000-0000-4000-8000-000000000001', 'k', 'a');"
 
 move="${root}/scripts/db-move.sql"
 section() { awk -v start="^-- PART $1" -v stop="^-- PART $2" '$0 ~ start {on=1} stop != "^-- PART " && $0 ~ stop {exit} on' "${move}"; }

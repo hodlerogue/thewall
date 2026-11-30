@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { sendDigest, type Digest } from '@/lib/auth/digest'
 import { siteUrl } from '@/lib/auth/links'
 import { createAdminClient } from '@/lib/supabase/server'
+import { runAlerts } from '@/lib/push/run'
 
 /**
  * The daily run. Sends one email to each person who asked for one and has
@@ -76,6 +77,7 @@ export async function POST(request: Request) {
   if (due.length === 0) {
     // A day when nobody was answered is a day with no email, which is the whole
     // difference between this and a daily reminder that nothing happened.
+    await alertsToo()
     return NextResponse.json({ sent: 0, due: 0 })
   }
 
@@ -124,10 +126,23 @@ export async function POST(request: Request) {
     console.warn(`digest: ${due.length} due, sent ${MAX_PER_RUN} this run; the rest are still due`)
   }
 
+  await alertsToo()
   return NextResponse.json({
     sent,
     due: due.length,
     ...(stampFailures > 0 ? { stampFailures } : {}),
     ...(due.length > MAX_PER_RUN ? { deferred: due.length - MAX_PER_RUN } : {}),
   })
+}
+
+/**
+ * One more pass over alerts, for a site where this job is scheduled: a second
+ * backstop beside the hourly one, and never a reason for the email to fail.
+ */
+async function alertsToo(): Promise<void> {
+  try {
+    await runAlerts({ throttled: false })
+  } catch (error) {
+    console.error('digest: the alert pass failed', error)
+  }
 }

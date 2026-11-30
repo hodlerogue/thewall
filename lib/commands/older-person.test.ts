@@ -83,6 +83,19 @@ describe('older on somebody’s page', () => {
   })
 })
 
+describe('older on the feed', () => {
+  it('says where further back is, not that the feed is empty', async () => {
+    const run = createRunner(
+      fixtureEnv([{ slug: 'feed', gloss: 'the walls', ephemeral: false, posts: [] }]),
+      ['commons'],
+      new Session({} as SignupApi, {} as Writer, null),
+    )
+    const out = text((await run('older', { room: 'feed' })).lines)
+    expect(out).toContain('go ~name, then older')
+    expect(out).not.toContain('nothing here yet')
+  })
+})
+
 describe('the three things are told apart', () => {
   it('the feed says what it is, and its footer is true', () => {
     const full = Array.from({ length: FEED_PAGE }, (_, i) => ({

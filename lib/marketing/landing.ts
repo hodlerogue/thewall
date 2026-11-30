@@ -30,7 +30,7 @@ export const WORDMARK = 'thewall.social'
 export const HEADLINE = 'A social network you type.'
 
 export const SUBHEAD =
-  'No feed, no likes, no algorithm. Rooms full of people, and a prompt that walks you into them.'
+  'No algorithmic feed, no likes. Rooms full of people, and a prompt that walks you into them.'
 
 /**
  * What a search result says, which is not what the headline says.
@@ -41,7 +41,7 @@ export const SUBHEAD =
  * among them, which the headline no longer contains.
  */
 export const DESCRIPTION =
-  'A social site where the whole interface is a command prompt. Rooms, posts and replies, navigated by typing — no feed, no likes, no algorithm.'
+  'A social site where the whole interface is a command prompt. Rooms, posts and replies, navigated by typing — no algorithmic feed, no likes.'
 
 /**
  * The one place the page raises its voice.

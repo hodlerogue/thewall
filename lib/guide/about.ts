@@ -50,7 +50,7 @@ const LOBBY: Location = {}
 
 /** The short version, for the `about` command. Long enough to be honest. */
 export const ABOUT_SUMMARY: readonly string[] = [
-  'thewall is a social site with no feed, no likes and no algorithm. the whole interface is this prompt.',
+  'thewall is a social site with no algorithmic feed and no likes. the whole interface is this prompt.',
   'there are rooms. you walk into one, read what is there, and say something.',
   'reading needs no account. the first time you say something, you are asked for a name.',
   '',
@@ -190,6 +190,7 @@ export const ABOUT: readonly GuideSection[] = [
     heading: 'Replies to you',
     body: [
       'When somebody answers something you said, a count appears above the prompt. mail lists them, each with the address to answer. Reading it clears the count.',
+      'If you allow alerts on a device, it shows one when somebody answers you — never what was said or who said it, one per thread for ten minutes, twenty an hour at most. notify push off ends them on that device.',
       'One email a day goes with an account, only on days somebody answered you — never more, never anything else. notify off ends it, as does the link on every one.',
     ],
   },
@@ -214,7 +215,7 @@ export const ABOUT: readonly GuideSection[] = [
       'No algorithm. Posts are in the order they were said; the only sorting anywhere is the lobby putting busier rooms first.',
       'No likes, no scores, no follower counts. There is nothing to accumulate, so there is nothing to perform for.',
       'No advertising, no analytics, no trackers, and no cookies unless you make an account — then one, to keep you signed in.',
-      'No private messages, nothing that buzzes your phone, and no infinite scroll — the daily email is the only thing that reaches you.',
+      'No private messages, nothing that buzzes your phone unless you asked it to, and no infinite scroll.',
       'Nothing you write is sold, licensed to anybody, or used to train anything. It stays yours; posting it here is permission to show it here.',
     ],
   },

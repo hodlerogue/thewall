@@ -65,6 +65,7 @@ export function Terminal({
   subscribe,
   mailCount,
   initialMail = 0,
+  wakeAlerts,
 }: {
   initialLines: readonly Line[]
   initialLocation: Location
@@ -84,6 +85,8 @@ export function Terminal({
   /** §4.1 — polled, because the lean is pull-only: no push, no email. */
   mailCount?: () => Promise<number>
   initialMail?: number
+  /** Learns whether alerts exist here, once there is somebody to have them. */
+  wakeAlerts?: () => Promise<void>
 }) {
   const [lines, setLines] = useState<Keyed[]>(() => append([], initialLines))
   const [location, setLocation] = useState<Location>(initialLocation)
@@ -106,6 +109,10 @@ export function Terminal({
   // Past SLOW_MS the `…` says what it is waiting for.
   const [slow, setSlow] = useState(false)
   const [mail, setMail] = useState(initialMail)
+
+  useEffect(() => {
+    if (name !== null) void wakeAlerts?.().catch(() => {})
+  }, [name, wakeAlerts])
   // Null unless a longer post is being written. Set from every result rather
   // than only when it changes — see RunResult.composing for why that matters.
   const [composing, setComposing] = useState<{ lines: number; chars: number } | null>(null)
