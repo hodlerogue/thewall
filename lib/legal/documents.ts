@@ -15,7 +15,7 @@
  */
 
 export const CONTACT = 'hello@thewall.social'
-export const LAST_UPDATED = '5 August 2026'
+export const LAST_UPDATED = '30 November 2026'
 
 export interface Jurisdiction {
   /** e.g. "the State of California", "Ontario", "Ireland". */
@@ -121,6 +121,7 @@ export const PRIVACY: Document = {
         'Your name. Public — it appears on everything you post, and at thewall.social/~yourname.',
         'Your email address. Never public, never shown to other users, never sold, never used for marketing. It is used to send you a sign-in link, because there are no passwords here — and one summary a day of replies waiting for you, which is on from the moment you have an account and off the moment you type notify off.',
       'Whether you get that daily summary, and when the last one was sent. Not public, and held apart from the rest of your account so that neither the setting nor the unsubscribe link that goes with it is readable by anybody but the server. It is on from the moment you have an account and off the moment you type notify off. Nothing is sent to an address until somebody has followed a key that arrived in it, no summary is ever sent on a day when nobody answered you, and every one of them carries a link that stops it without signing in.',
+        'If you allow alerts on a device: the address your browser gives us to reach that device, the two keys that encrypt what is sent to it, when you turned them on and when you last used it — up to five devices. And, for a day, which threads you were alerted about and when, so a burst of replies is one alert. Not public, and readable by nobody but the server.',
         'What you post and reply. Public, along with the time you posted it.',
         'When you signed up, when you last read your mail, and when your current name was taken.',
         'Names you have previously used. Not public: a name is shown as "previously somebody else\'s" only as a date, never attached to a person, so renaming to get away from a name actually works.',
@@ -137,7 +138,8 @@ export const PRIVACY: Document = {
         'Which rooms you opened: our legitimate interest in enforcing a limit that keeps the place usable, and in being able to answer for a room if somebody complains about one.',
         'Your agreement to the terms: our legal obligation to be able to show what was agreed, and our legitimate interest in not having to guess later.',
         'The signup IP hash: our legitimate interest in not being overrun by automated accounts. It is the least identifying thing that answers the question, and it is short-lived.',
-        'We do not rely on consent for any of it, which means there is nothing to withdraw — if you want out, deletion is the lever, and it is below.',
+        'Alerts: your consent, given on the device when you said yes. notify push off withdraws it for that device, notify off for all of them, and so does turning alerts off in the browser.',
+        'Apart from alerts we do not rely on consent, which means there is nothing to withdraw — if you want out, deletion is the lever, and it is below.',
       ],
     },
     {
@@ -148,6 +150,7 @@ export const PRIVACY: Document = {
         'Your account is kept until you ask for it to be deleted.',
         'A room you opened outlives your account. When you are erased the link between you and it is removed, and the room stays — by then the conversations in it belong to everybody who turned up, and taking it down would delete their words to satisfy a request that was never about them.',
         'Signup rate-limit hashes are kept for one hour.',
+        'A device stays signed up for alerts until you turn them off, log out on it, or the browser tells us it has stopped accepting them. The record of which threads you were alerted about is deleted after a day.',
         'Previously used names are kept for 90 days, then stop being consulted; they are deleted outright when you close your account.',
       ],
     },
@@ -157,6 +160,7 @@ export const PRIVACY: Document = {
         'Supabase — the database and the sign-in system. Your name, email and posts live there. Supabase Inc., United States, under Standard Contractual Clauses.',
         'Netlify — hosting. Sees requests and server logs, not the database. Netlify Inc., United States, under Standard Contractual Clauses.',
         'Resend — the sign-in emails. Sees your email address and the link sent to it. Resend Inc., United States, under Standard Contractual Clauses.',
+        'The push service of your browser, only if you allow alerts — Apple, Google, Mozilla or Microsoft, whichever made it. It delivers an encrypted message saying a reply is waiting and where; it cannot read it, and it never sees your name, your email or what anybody said.',
         'That is the complete list. Nobody buys this data, because it is not for sale, and there is no advertising network to sell it to.',
       ],
     },
