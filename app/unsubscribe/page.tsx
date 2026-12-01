@@ -26,18 +26,26 @@ export const metadata: Metadata = {
  *
  * The token can only ever turn things off. It reads nothing, says nothing, and
  * cannot be used to switch anybody's email back on.
+ *
+ * Updates from the team use the same page with `list=news` and their own
+ * token, so the link in one kind of email can never reach the other.
  */
 export default async function Unsubscribe({
   searchParams,
 }: {
-  searchParams: Promise<{ t?: string }>
+  searchParams: Promise<{ t?: string; list?: string }>
 }) {
-  const token = (await searchParams).t ?? ''
+  const params = await searchParams
+  const token = params.t ?? ''
+  const fromNews = params.list === 'news'
+  const off = fromNews ? 'news off' : 'notify off'
 
   let outcome: 'done' | 'unknown' | 'broken' = 'unknown'
   if (/^[0-9a-f-]{36}$/i.test(token)) {
     try {
-      const { data, error } = await createAdminClient().rpc('unsubscribe', { p_token: token })
+      const { data, error } = fromNews
+        ? await createAdminClient().rpc('news_unsubscribe', { p_token: token })
+        : await createAdminClient().rpc('unsubscribe', { p_token: token })
       outcome = error ? 'broken' : data === true ? 'done' : 'unknown'
     } catch {
       outcome = 'broken'
@@ -48,7 +56,17 @@ export default async function Unsubscribe({
     <main className="page">
       <h1>thewall.social</h1>
 
-      {outcome === 'done' && (
+      {outcome === 'done' && fromNews && (
+        <>
+          <p>that’s off. no more updates from the team.</p>
+          <p className="quiet">
+            nothing else about your account changes. if you change your mind, <code>news on</code>{' '}
+            turns them back on.
+          </p>
+        </>
+      )}
+
+      {outcome === 'done' && !fromNews && (
         <>
           <p>that’s off. no more email.</p>
           <p className="quiet">
@@ -63,7 +81,7 @@ export default async function Unsubscribe({
           <p>that link doesn’t match anything.</p>
           <p className="quiet">
             it may have been used already, in which case nothing more is being sent to you. you can
-            always type <code>notify off</code> at the prompt to be sure.
+            always type <code>{off}</code> at the prompt to be sure.
           </p>
         </>
       )}
@@ -72,7 +90,7 @@ export default async function Unsubscribe({
         <>
           <p>something went wrong turning that off.</p>
           <p className="quiet">
-            type <code>notify off</code> at the prompt and it will stop — that path does not depend
+            type <code>{off}</code> at the prompt and it will stop — that path does not depend
             on this page working.
           </p>
         </>

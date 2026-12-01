@@ -2711,9 +2711,9 @@ select tests.ok(
        and not has_function_privilege('anon', p.oid, 'execute')
   ) = 'admin_resolve/4,admin_review/0,admin_threshold/1,change_name/1,create_post/2,'
       || 'create_reply/4,create_room/3,describe_room/2,is_admin/0,mail/0,mail_count/0,'
-      || 'mark_mail_seen/0,notify_state/0,push_state/1,push_subscribe/3,push_touch/1,'
-      || 'push_unsubscribe/1,push_unsubscribe_all/0,report_content/4,set_notify/1',
-  'and signing in buys exactly these twenty functions, and nothing else — the admin ones check admins themselves'
+      || 'mark_mail_seen/0,news_state/0,notify_state/0,push_state/1,push_subscribe/3,push_touch/1,'
+      || 'push_unsubscribe/1,push_unsubscribe_all/0,report_content/4,set_news/2,set_notify/1',
+  'and signing in buys exactly these twenty-two functions, and nothing else — the admin ones check admins themselves'
 );
 
 -- describe_room — a room's maker changing what it says it is for ---------------
@@ -3515,6 +3515,120 @@ rollback;
 select tests.ok(
   (select kick_url is null from public.push_settings),
   'the site address starts empty'
+);
+
+\echo ''
+\echo 'team updates, opt-in (20261201010000)'
+
+-- Nobody has said yes just because the migration ran: no default, no backfill.
+select tests.ok(
+  not exists (select 1 from public.news_settings where subscribed),
+  'applying it opts nobody in'
+);
+
+\set newsy 'c1c1c1c1-0000-4000-8000-000000000001'
+\set quiet 'c1c1c1c1-0000-4000-8000-000000000002'
+
+begin;
+  insert into auth.users (id, aud, role, email) values
+    (:'newsy', 'authenticated', 'authenticated', 'newsy@mail.thewall.social'),
+    (:'quiet', 'authenticated', 'authenticated', 'quiet@mail.thewall.social');
+  insert into public.profiles (id, name, verified_at) values
+    (:'newsy', 'newsy', now()), (:'quiet', 'newsquiet', now());
+
+  set local role authenticated;
+  set local request.jwt.claim.sub = :'quiet';
+  select tests.ok(public.news_state () = false, 'an account that never answered is off');
+
+  set local request.jwt.claim.sub = :'newsy';
+  select tests.ok(public.set_news (true, 'signup') = true, 'yes at signup turns it on');
+  select tests.ok(public.news_state () = true, 'and is remembered');
+  select tests.raises($sql$select public.set_news (true, 'a checkbox')$sql$, 'a yes has to say how it was given');
+
+  set local role postgres;
+  select tests.ok(
+    (select subscribed and subscribed_via = 'signup' and subscribed_at > now() - interval '1 minute'
+       from public.news_settings where profile_id = :'newsy'),
+    'the yes is recorded with when and how'
+  );
+  select tests.ok(
+    (select array_agg(name::text) from public.news_recipients ()) = array['newsy'],
+    'only somebody who said yes is a recipient'
+  );
+
+  set local role authenticated;
+  set local request.jwt.claim.sub = :'newsy';
+  select public.set_news (false);
+  set local role postgres;
+  select tests.ok(
+    (select not subscribed and unsubscribed_at is not null and subscribed_via = 'signup'
+       from public.news_settings where profile_id = :'newsy'),
+    'news off turns it off, and keeps when the yes was given'
+  );
+  select tests.ok((select count(*) from public.news_recipients ()) = 0, 'and nobody is a recipient');
+
+  set local role authenticated;
+  select tests.ok(public.set_news (true) = true, 'news on is the other way to say yes');
+  set local role postgres;
+  select tests.ok(
+    (select subscribed_via = 'news on' from public.news_settings where profile_id = :'newsy'),
+    'and records that it came from there'
+  );
+
+  -- Not to an address nobody has proved they read, nor to somebody banned.
+  update public.profiles set verified_at = null where id = :'newsy';
+  select tests.ok((select count(*) from public.news_recipients ()) = 0, 'not before the key is followed');
+  update public.profiles set verified_at = now(), banned_at = now() where id = :'newsy';
+  select tests.ok((select count(*) from public.news_recipients ()) = 0, 'not to somebody banned');
+  update public.profiles set banned_at = null where id = :'newsy';
+  update auth.users set email = 'newsy@seed.invalid' where id = :'newsy';
+  select tests.ok((select count(*) from public.news_recipients ()) = 0, 'not to an address that cannot receive');
+  update auth.users set email = 'newsy@mail.thewall.social' where id = :'newsy';
+
+  -- The link in an update.
+  select tests.ok(
+    public.news_unsubscribe ((select token from public.news_settings where profile_id = :'newsy')),
+    'the link in an update turns it off'
+  );
+  select tests.ok(public.news_state () is not null and not (select subscribed from public.news_settings where profile_id = :'newsy'),
+    'and it stays off');
+  select tests.ok(not public.news_unsubscribe (gen_random_uuid ()), 'a link that matches nothing does nothing');
+  select tests.ok(
+    (select token from public.news_settings where profile_id = :'newsy')
+      is distinct from (select token from public.notify_settings where profile_id = :'newsy'),
+    'and it is not the daily email’s link'
+  );
+
+  -- The table refuses a yes with no record of how it was given.
+  select tests.raises(
+    $sql$insert into public.news_settings (profile_id, subscribed) values ('c1c1c1c1-0000-4000-8000-000000000002', true)$sql$,
+    'a yes without when and how cannot be stored'
+  );
+
+  select public.forget ('newsy');
+  select tests.ok(
+    (select count(*) from public.news_settings where profile_id = :'newsy') = 0,
+    'forget removes it'
+  );
+rollback;
+
+begin;
+  set local role anon;
+  select tests.raises($sql$select public.news_state ()$sql$, 'a signed-out reader has no setting');
+  select tests.raises($sql$select public.news_unsubscribe (gen_random_uuid ())$sql$, 'or a way to use the link directly');
+rollback;
+
+begin;
+  set local role authenticated;
+  set local request.jwt.claim.sub = 'c1c1c1c1-0000-4000-8000-000000000002';
+  select tests.raises($sql$select count(*) from public.news_settings$sql$, 'a browser cannot read who said yes');
+  select tests.raises($sql$select * from public.news_recipients ()$sql$, 'or the list of recipients');
+rollback;
+
+select tests.ok(
+  has_function_privilege('service_role', 'public.news_recipients()', 'execute')
+  and has_function_privilege('service_role', 'public.news_unsubscribe(uuid)', 'execute'),
+  'the server can read the list and act on the link'
 );
 
 \echo ''

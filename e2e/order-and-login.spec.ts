@@ -328,6 +328,21 @@ test.describe('the daily email is a thing you switch off', () => {
   })
 })
 
+test.describe('updates from the team', () => {
+  test('are off until somebody says yes, and news turns them on and off', async ({ page }) => {
+    await page.goto('/lobby')
+    await page.getByTestId('prompt-input').waitFor()
+    await type(page, 'news on')
+    await expect(scrollback(page)).toContainText('reading as a guest')
+  })
+
+  test('their unsubscribe link names news, not notify', async ({ page }) => {
+    await page.goto('/unsubscribe?t=00000000-0000-4000-8000-000000000000&list=news')
+    await expect(page.locator('body')).toContainText('news off')
+    await expect(page.locator('body')).not.toContainText('notify off')
+  })
+})
+
 test.describe('the unsubscribe link in the email', () => {
   test('answers a one-click POST, which is what RFC 8058 clients send', async ({ request }) => {
     /*

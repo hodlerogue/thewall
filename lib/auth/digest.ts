@@ -41,6 +41,15 @@ export function unsubscribeUrl(siteUrl: string, token: string): string {
 }
 
 /**
+ * The link for the bottom of an update from the team: the same page, its own
+ * token from `news_recipients`, and `list=news` so it only ever stops those.
+ * Nothing sends updates yet; this is here so whatever does cannot get it wrong.
+ */
+export function newsUnsubscribeUrl(siteUrl: string, token: string): string {
+  return `${unsubscribeUrl(siteUrl, token)}&list=news`
+}
+
+/**
  * Sends one digest. Mirrors `sendMagicLink` deliberately — same bare HTTP call,
  * same behaviour with no provider configured, same reply-to.
  */

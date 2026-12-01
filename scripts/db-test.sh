@@ -186,7 +186,10 @@ psql -d "${old}" -v ON_ERROR_STOP=1 -q -c "
 
   insert into public.push_subscriptions (endpoint, profile_id, p256dh, auth)
   values ('https://fcm.googleapis.com/fcm/send/move-test',
-          '50000000-0000-4000-8000-000000000001', 'k', 'a');"
+          '50000000-0000-4000-8000-000000000001', 'k', 'a');
+
+  insert into public.news_settings (profile_id, subscribed, subscribed_at, subscribed_via)
+  values ('50000000-0000-4000-8000-000000000002', true, now(), 'news on');"
 
 move="${root}/scripts/db-move.sql"
 section() { awk -v start="^-- PART $1" -v stop="^-- PART $2" '$0 ~ start {on=1} stop != "^-- PART " && $0 ~ stop {exit} on' "${move}"; }

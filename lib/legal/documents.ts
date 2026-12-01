@@ -102,7 +102,7 @@ export const PRIVACY: Document = {
     'reading thewall is anonymous. no account, no cookie, no analytics, no trackers.',
     'if you make an account we keep the name you chose, your email address, and what you post.',
     'if you make a room, we record that you made it. nobody else can see that.',
-    'your email is never shown to anyone and never sold. it is used to send you a sign-in link, and one reply summary a day — at most, only on days somebody answered you, and only until you type notify off.',
+    'your email is never shown to anyone and never sold. it is used to send you a sign-in link, and one reply summary a day — at most, only on days somebody answered you, and only until you type notify off. updates from the team only if you said yes — news off, or the link in any of them, stops those.',
     'what you post is public — that is the point of posting.',
     'you can have all of it deleted by writing to ' + CONTACT + '.',
     '',
@@ -128,9 +128,10 @@ export const PRIVACY: Document = {
       heading: 'What we hold if you make an account',
       body: [
         'Your name. Public — it appears on everything you post, and at thewall.social/~yourname.',
-        'Your email address. Never public, never shown to other users, never sold, never used for marketing. It is used to send you a sign-in link, because there are no passwords here — and one summary a day of replies waiting for you, which is on from the moment you have an account and off the moment you type notify off.',
+        'Your email address. Never public, never shown to other users, never sold, and never used for marketing — with one exception, the occasional update from the team, sent only if you said yes to it. It is used to send you a sign-in link, because there are no passwords here — and one summary a day of replies waiting for you, which is on from the moment you have an account and off the moment you type notify off.',
       'Whether you get that daily summary, and when the last one was sent. Not public, and held apart from the rest of your account so that neither the setting nor the unsubscribe link that goes with it is readable by anybody but the server. It is on from the moment you have an account and off the moment you type notify off. Nothing is sent to an address until somebody has followed a key that arrived in it, no summary is ever sent on a day when nobody answered you, and every one of them carries a link that stops it without signing in.',
         'If you allow alerts on a device: the address your browser gives us to reach that device, the two keys that encrypt what is sent to it, when you turned them on and when you last used it — up to five devices. And, for a day, which threads you were alerted about and when, so a burst of replies is one alert. Not public, and readable by nobody but the server.',
+        'Whether you said yes to the occasional update from the team, when, and how — when signup asked, or with news on — and when you last turned them off. Not public. Nothing is recorded as a yes unless you typed yes.',
         'What you post and reply. Public, along with the time you posted it.',
         'When you signed up, when you last read your mail, and when your current name was taken.',
         'Names you have previously used. Not public: a name is shown as "previously somebody else\'s" only as a date, never attached to a person, so renaming to get away from a name actually works.',
@@ -148,7 +149,8 @@ export const PRIVACY: Document = {
         'Your agreement to the terms: our legal obligation to be able to show what was agreed, and our legitimate interest in not having to guess later.',
         'The signup IP hash: our legitimate interest in not being overrun by automated accounts. It is the least identifying thing that answers the question, and it is short-lived.',
         'Alerts: your consent, given on the device when you said yes. notify push off withdraws it for that device, notify off for all of them, and so does turning alerts off in the browser.',
-        'Apart from alerts we do not rely on consent, which means there is nothing to withdraw — if you want out, deletion is the lever, and it is below.',
+        'Updates from the team: your consent, given when you typed yes at signup or news on. news off, or the link at the bottom of any update, withdraws it.',
+        'Apart from alerts and updates from the team we do not rely on consent, which means there is nothing to withdraw — if you want out, deletion is the lever, and it is below.',
       ],
     },
     {
@@ -159,6 +161,7 @@ export const PRIVACY: Document = {
         'Your account is kept until you ask for it to be deleted.',
         'A room you opened outlives your account. When you are erased the link between you and it is removed, and the room stays — by then the conversations in it belong to everybody who turned up, and taking it down would delete their words to satisfy a request that was never about them.',
         'Signup rate-limit hashes are kept for one hour.',
+        'Whether and when you said yes to updates from the team is kept with your account, and deleted with it.',
         'A device stays signed up for alerts until you turn them off, log out on it, or the browser tells us it has stopped accepting them. The record of which threads you were alerted about is deleted after a day.',
         'Previously used names are kept for 90 days, then stop being consulted; they are deleted outright when you close your account.',
       ],
@@ -215,8 +218,8 @@ export const TERMS: Document = {
     'what you write stays yours. posting it here gives us permission to show it here, nothing more.',
     'you can change your name whenever you like. the one you leave behind is free for anyone.',
     'you can make rooms, three a week. a room you make is not yours — it has no owner.',
-    `this is a side project, operated by ${OPERATOR.toLowerCase()} and run by one person. it can break, and it can end.`,
     'accounts can be removed for the things above, and you can ask why.',
+    'an account gets your sign-in key and a daily summary of replies (notify off stops it). updates from the team only if you said yes — news off stops those.',
     ...(jurisdiction()
       ? []
       : ['', 'heads up: the governing law clause isn’t filled in yet.']),
@@ -248,6 +251,7 @@ export const TERMS: Document = {
         'One person, one account, unless you are asked otherwise. Making accounts in bulk is the one thing here with an automated defense, and it will simply stop working.',
         'Your name is yours while you hold it. You can change it as often as you like by typing rename — and the name you leave is immediately available to anyone else. If that matters to you, do not release a name you want to keep.',
         'A name that has recently changed hands is marked as such on the profile of whoever holds it now, so nobody can quietly inherit your conversations.',
+        'Having an account means we email you two things: your sign-in key when you ask for one, and one summary a day on days somebody answered you, which notify off stops. Alerts on a device come only if you allow them there, and notify push off stops them. Updates from the team are sent only if you said yes — when signup asks, or with news on — and news off, or the link at the bottom of any of them, stops them. Nothing else is sent to you.',
       ],
     },
     {

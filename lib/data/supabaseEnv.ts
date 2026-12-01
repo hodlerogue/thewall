@@ -273,6 +273,22 @@ export function supabaseEnv(client: SupabaseClient, live?: Live): Env {
       return { ok: true as const, on }
     },
 
+    async newsState() {
+      const { data, error } = await client.rpc('news_state')
+      // Missing function: the migration is not applied, so nothing is asked.
+      if (error) return null
+      return data === true
+    },
+
+    async setNews(on, via) {
+      const { error } = await client.rpc('set_news', { p_on: on, p_via: via })
+      if (!error) return { ok: true as const }
+      if (/Could not find the function|schema cache|PGRST202/i.test(error.message)) {
+        return { ok: false as const, reason: 'updates from the team aren’t switched on here yet.' }
+      }
+      return { ok: false as const, reason: error.message || 'couldn’t change that just now.' }
+    },
+
     async pushState(endpoint) {
       const { data, error } = await client.rpc('push_state', { p_endpoint: endpoint })
       // Missing function: no alerts migration yet. Missing row: not signed in.

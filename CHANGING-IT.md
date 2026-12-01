@@ -327,6 +327,13 @@ never be able to stop a reply. The browser's permission question is asked
 before anything is awaited, or Safari refuses to show it, and
 `lib/pwa/push.test.ts` fails if an await creeps in front of it.
 
+**Updates from the team are opt-in, and only `yes` is consent.** Signup asks
+once, as an offer that does not hold the prompt: y or yes records it with when
+and how, anything else records nothing. `news_settings` refuses a yes without
+that record, and it is a separate table with a separate token from the daily
+email's, so turning one off can never turn off, or on, the other. Anything that
+sends updates reads `news_recipients()` and nothing else.
+
 **New code has to run on the database as it was.** The site deploys when main
 moves and migrations are applied separately, sometimes days later. So a new
 argument to an existing function is sent only by the feature that needs it, a

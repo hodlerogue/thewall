@@ -191,7 +191,7 @@ export const ABOUT: readonly GuideSection[] = [
     body: [
       'When somebody answers something you said, a count appears above the prompt. mail lists them, each with the address to answer. Reading it clears the count.',
       'If you allow alerts on a device, it shows one when somebody answers you — who answered and where, never what they said, one per thread for ten minutes, twenty an hour at most. notify push off ends them on that device.',
-      'One email a day goes with an account, only on days somebody answered you — never more, never anything else. notify off ends it, as does the link on every one.',
+      'One email a day goes with an account, only on days somebody answered you — never more. notify off ends it, as does the link on every one. Updates from the team come only if you say yes, when signup asks or with news on.',
     ],
   },
   {

@@ -237,6 +237,20 @@ select
 from public.notify_settings n
 order by n.profile_id;
 
+-- Who said yes to updates from the team, and when. Consent is the record that
+-- matters here, so it comes across as it was rather than being asked for again.
+select
+  'insert into public.news_settings (profile_id, subscribed, subscribed_at, subscribed_via, unsubscribed_at, token) values (' ||
+  quote_literal(n.profile_id::text) || '::uuid,' ||
+  n.subscribed || ',' ||
+  coalesce(quote_literal(n.subscribed_at::text) || '::timestamptz', 'null') || ',' ||
+  coalesce(quote_literal(n.subscribed_via), 'null') || ',' ||
+  coalesce(quote_literal(n.unsubscribed_at::text) || '::timestamptz', 'null') || ',' ||
+  quote_literal(n.token::text) || '::uuid)' ||
+  ' on conflict (profile_id) do nothing;'
+from public.news_settings n
+order by n.profile_id;
+
 -- Devices that asked for alerts. `push_settings.kick_url` is deliberately left
 -- behind: nothing on the new project should signal until it is set there.
 select
@@ -317,6 +331,8 @@ union all
 select 'email opt-ins', count(*) from public.notify_settings where daily
 union all
 select 'alert devices', count(*) from public.push_subscriptions
+union all
+select 'news opt-ins', count(*) from public.news_settings where subscribed
 order by what;
 
 -- Fingerprints. Compare these two lines on both sides; they must be identical.
