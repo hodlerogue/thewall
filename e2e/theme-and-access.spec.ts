@@ -135,10 +135,11 @@ test('the page links to the manifest, or nothing ever reads it', async ({ page }
 
 test('install is a command you can find, not a banner you have to dismiss', async ({ page }) => {
   await page.goto('/music')
+  await page.getByTestId('prompt-input').waitFor()
 
   // Nothing interrupts. The browser's own mini-infobar is suppressed precisely
   // so this is asked for rather than pushed.
-  await expect(page.locator('.scrollback')).not.toContainText('home screen')
+  await expect(page.getByTestId('scrollback')).not.toContainText('home screen')
 
   await type(page, 'help')
   await expect(scrollback(page)).toContainText('install — keep this on your home screen')

@@ -50,9 +50,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Applied before first paint. Reading it in an effect instead would
             flash the default palette on every load for anyone who chose
             another, which is what makes a site feel provisional. */}
+        {/* Also marks that JavaScript runs, before first paint, so the page
+            shows the prompt's frame rather than the markup version of it that
+            crawlers and no-JS readers get. See components/Shell.tsx. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('thewall.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`,
+            __html: `document.documentElement.dataset.js='';try{var t=localStorage.getItem('thewall.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`,
           }}
         />
       </head>

@@ -101,3 +101,49 @@ test('shows the same room the shell then shows, in the same order', async ({ pag
   expect(before.indexOf(bodies[0])).toBeLessThan(before.indexOf(bodies[1]))
   expect(after.indexOf(bodies[0])).toBeLessThan(after.indexOf(bodies[1]))
 })
+
+test.describe('with JavaScript', () => {
+  /*
+   * Reported on an iPhone: the lobby painted as the markup list above — every
+   * room, in database order, with descriptions — then jumped to the prompt's
+   * lobby in another order without them. With JavaScript the first paint is
+   * now the prompt's own frame, and the place arrives inside it.
+   *
+   * The scripts are held back so the page sits exactly where a slow phone
+   * leaves it, before the shell has booted.
+   */
+  test('paints the prompt first, and the prompt does not move when it boots', async ({ page }) => {
+    let release!: () => void
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/_next/static/**/*.js', async (route) => {
+      await held
+      await route.continue()
+    })
+
+    await page.goto('/lobby', { waitUntil: 'commit' })
+    await page.getByTestId('prompt-input-booting').waitFor()
+    // The markup list is still in the page, for crawlers, and not on screen.
+    await expect(page.locator('.readable')).toHaveCount(1)
+    await expect(page.locator('.readable')).toBeHidden()
+    await expect(page.getByTestId('scrollback-booting')).toHaveText('…')
+    const before = await page.locator('.composer').boundingBox()
+
+    release()
+    await page.getByTestId('prompt-input').waitFor()
+    await expect(page.getByTestId('prompt-input-booting')).toHaveCount(0)
+    await expect(page.getByTestId('scrollback')).toContainText('make <name> opens a room of your own.')
+    expect(await page.locator('.composer').boundingBox()).toEqual(before)
+  })
+
+  test('takes nothing typed before it is ready', async ({ page }) => {
+    let release!: () => void
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/_next/static/**/*.js', async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.goto('/lobby', { waitUntil: 'commit' })
+    await expect(page.getByTestId('prompt-input-booting')).toHaveAttribute('readonly', '')
+    release()
+  })
+})

@@ -15,7 +15,7 @@
  */
 
 export const CONTACT = 'hello@thewall.social'
-export const LAST_UPDATED = '30 November 2026'
+export const LAST_UPDATED = '1 December 2026'
 
 export interface Jurisdiction {
   /** e.g. "the State of California", "Ontario", "Ireland". */
@@ -160,7 +160,7 @@ export const PRIVACY: Document = {
         'Supabase — the database and the sign-in system. Your name, email and posts live there. Supabase Inc., United States, under Standard Contractual Clauses.',
         'Netlify — hosting. Sees requests and server logs, not the database. Netlify Inc., United States, under Standard Contractual Clauses.',
         'Resend — the sign-in emails. Sees your email address and the link sent to it. Resend Inc., United States, under Standard Contractual Clauses.',
-        'The push service of your browser, only if you allow alerts — Apple, Google, Mozilla or Microsoft, whichever made it. It delivers an encrypted message saying a reply is waiting and where; it cannot read it, and it never sees your name, your email or what anybody said.',
+        'The push service of your browser, only if you allow alerts — Apple, Google, Mozilla or Microsoft, whichever made it. It delivers an encrypted message saying who answered you and where; it cannot read it, and it never sees your email or what anybody said. The alert itself shows that name and that address on your screen, locked or not.',
         'That is the complete list. Nobody buys this data, because it is not for sale, and there is no advertising network to sell it to.',
       ],
     },

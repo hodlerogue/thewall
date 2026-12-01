@@ -12,7 +12,7 @@ these fail silently — the site keeps loading and one feature is quietly dead.
 ## 1. The database
 
 Your project was set up when there were three migrations. There are now
-thirty-four. What the rest add: the column-scoped grants that close two console
+thirty-five. What the rest add: the column-scoped grants that close two console
 bypasses, mail, the kill switch, rename, erasure, walls, rooms people make, the
 feed, three more rooms, the daily email, rooms that grew out of a room, that
 email being on by default, never mailing an address that cannot receive, a
@@ -30,6 +30,8 @@ it lands `older` there says it isn't switched on and everything else works),
 direct answers to your replies counted as mail (`20261110000000`),
 alerts on your phone (`20261110010000`; until it lands, and until
 `VAPID_PRIVATE_KEY` is set, nobody is offered them — see 2b),
+alerts that say who answered (`20261201000000`; until it lands they say
+"one reply is waiting"),
 and the grant sweep below. **None of their features work until they are applied**, and none of
 them fail at build time — they fail in somebody's browser.
 
@@ -100,7 +102,7 @@ This is safe to run repeatedly now. On its first run against an existing project
 it probes for each migration, records the ones already there, and applies only
 the rest — nothing runs twice and nothing is skipped.
 
-**Worked when:** `db-check.sh` shows all thirty-four as `applied`, every room has
+**Worked when:** `db-check.sh` shows all thirty-five as `applied`, every room has
 something in the last two columns, and the anon role reads all five objects.
 
 ### Reports and the admin dashboard

@@ -20,6 +20,13 @@ import type { Chip, Line, Location, Runner } from '@/lib/shell/types'
 
 const DEFAULT_ROOM = 'commons'
 
+/** What the frame says while the shell boots. */
+const BOOTING: readonly Line[] = [{ text: '…', tone: 'faint' }]
+/** Never called: a booting frame takes no input. */
+const STILL_BOOTING: Runner = () => ({ lines: [] })
+/** The same chips the booted prompt will show, as far as can be known yet. */
+const BOOTING_CHIPS = createChipsFor([DEFAULT_ROOM])
+
 /**
  * What the Terminal needs to exist.
  *
@@ -334,18 +341,49 @@ export function Shell({
     )
   }
 
+  /*
+   * Before the shell has booted, two things are on the page and CSS shows one.
+   *
+   * The page as markup (`children`, from Readable) is what a crawler and a
+   * reader without JavaScript get, and it stays exactly as it was for them.
+   *
+   * Everybody else sees the terminal itself, empty, with "…" where the place
+   * will appear. That used to be the markup page too, and it was a different
+   * layout from the prompt that replaced it: reported on an iPhone as the
+   * lobby flashing up as a full list with descriptions, in one order, then
+   * jumping to the prompt's lobby in another. Matching the two exactly is not
+   * possible from the server — the prompt's first screen depends on who you
+   * are, `hints off`, and other things only the browser knows — so the frame
+   * is drawn instead, and what arrives in it arrives like any command's answer.
+   *
+   * Which one shows is decided by `data-js` on <html>, set by a script in the
+   * document head before anything is painted. See app/layout.tsx.
+   */
   if (!boot) {
     return (
-      <div className="app">
-        <div className="scrollback">
-          {children ?? <p className="line line-faint">…</p>}
+      <>
+        {children && (
+          <div className="app boot-readable">
+            <div className="scrollback">{children}</div>
+          </div>
+        )}
+        <div className="boot-frame">
+          <Terminal
+            key="booting"
+            booting
+            initialLines={BOOTING}
+            initialLocation={initialLocation}
+            run={STILL_BOOTING}
+            chipsFor={BOOTING_CHIPS}
+          />
         </div>
-      </div>
+      </>
     )
   }
 
   return (
     <Terminal
+      key="booted"
       initialLines={boot.lines}
       initialLocation={boot.location}
       run={boot.run}

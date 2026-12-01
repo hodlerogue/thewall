@@ -66,6 +66,7 @@ export function Terminal({
   mailCount,
   initialMail = 0,
   wakeAlerts,
+  booting = false,
 }: {
   initialLines: readonly Line[]
   initialLocation: Location
@@ -87,6 +88,14 @@ export function Terminal({
   initialMail?: number
   /** Learns whether alerts exist here, once there is somebody to have them. */
   wakeAlerts?: () => Promise<void>
+  /**
+   * The frame drawn before the shell has booted: the same scrollback and the
+   * same prompt bar, inert. It exists so the page does not change shape when
+   * the real one replaces it — see Shell. Nothing typed here could be kept
+   * across that swap, so nothing can be typed, and its test ids differ so no
+   * test mistakes it for the prompt.
+   */
+  booting?: boolean
 }) {
   const [lines, setLines] = useState<Keyed[]>(() => append([], initialLines))
   const [location, setLocation] = useState<Location>(initialLocation)
@@ -99,9 +108,13 @@ export function Terminal({
    */
   const inFeedback = wantsWidget(location)
   useEffect(() => {
+    // Not from the booting frame. The widget takes note of what is on the page
+    // when it first loads, and from the frame that note would leave out the
+    // real prompt — which it would then hide along with itself on `leave`.
+    if (booting) return
     if (inFeedback) showWidget()
     else hideWidget()
-  }, [inFeedback])
+  }, [inFeedback, booting])
   const [name, setName] = useState<string | null>(initialName)
   const [input, setInput] = useState('')
 
@@ -295,6 +308,7 @@ export function Terminal({
        * to make possible.
        */
       if (text === '' && composing === null) return
+      if (booting) return
 
       // One at a time. Every command is a network round trip, and a second
       // Enter used to start a second command against the *pre-move* location:
@@ -528,6 +542,7 @@ export function Terminal({
   return (
     <div
       className="app"
+      aria-busy={booting || undefined}
       /* In a terminal, clicking the output area keeps you typing. Here tapping
          the scrollback on a phone dismissed the keyboard with no way back
          except finding the thin prompt line again. Ignored when text is
@@ -549,7 +564,7 @@ export function Terminal({
       <div
         className="scrollback"
         ref={scrollbackRef}
-        data-testid="scrollback"
+        data-testid={booting ? 'scrollback-booting' : 'scrollback'}
         /* The whole session lives in here and it is the only way to reach
            anything that scrolled off, so it has to be focusable — otherwise
            keyboard-only users cannot read their own history (WCAG 2.1.1). */
@@ -612,7 +627,7 @@ export function Terminal({
             </p>
           )}
         </div>
-        <Palette chips={chipsFor(location, name)} onInsert={insert} />
+        <Palette chips={chipsFor(location, name)} onInsert={booting ? () => {} : insert} />
         <form
           className="prompt-row"
           onSubmit={(event) => {
@@ -621,9 +636,9 @@ export function Terminal({
           }}
         >
           <label
-            className={`prompt-label${name === null ? ' prompt-label-guest' : ''}`}
+            className={`prompt-label${name === null ? ' prompt-label-guest' : ''}${booting ? ' prompt-label-booting' : ''}`}
             htmlFor="prompt"
-            data-testid="prompt-label"
+            data-testid={booting ? 'prompt-label-booting' : 'prompt-label'}
           >
             {label}
           </label>
@@ -646,7 +661,8 @@ export function Terminal({
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck={false}
-            data-testid="prompt-input"
+            readOnly={booting}
+            data-testid={booting ? 'prompt-input-booting' : 'prompt-input'}
             /* The visible label is the location, and §3.1's whole claim is
                that a terminal answers "where am I" for free. A bare
                aria-label="command" overrode it, so that was true for sighted

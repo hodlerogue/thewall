@@ -39,22 +39,46 @@ function database(claims: Claim[]) {
 }
 
 describe('what an alert says', () => {
-  it('says somebody answered and where, and nothing about what or who', () => {
-    expect(alertFor('music', 12, 1)).toEqual({
+  const at = { room: 'poker', postNo: 11, unread: 1 }
+
+  it('who replied, and where', () => {
+    expect(alertFor({ ...at, authors: ['wallqa'], onYourReply: false })).toEqual({
       title: 'thewall',
-      body: 'one reply is waiting',
-      tag: 'thewall:music/12',
-      url: '/music/12',
+      body: 'wallqa replied in poker/11',
+      tag: 'thewall:poker/11',
+      url: '/poker/11',
     })
-    expect(alertFor('~ryan', 3, 4).body).toBe('4 replies are waiting')
-    expect(alertFor('~ryan', 3, 4).url).toBe('/~ryan/3')
   })
 
-  it('is built from a claim that has no words or names in it to leak', async () => {
+  it('two names fit, and more become a count, newest named', () => {
+    expect(alertFor({ ...at, authors: ['wallqa', 'tuck'] }).body).toBe('wallqa and tuck replied in poker/11')
+    expect(alertFor({ ...at, authors: ['wallqa', 'tuck', 'ren'] }).body).toBe('wallqa and 2 others replied in poker/11')
+  })
+
+  it('says when it was your reply that was answered', () => {
+    expect(alertFor({ ...at, authors: ['wallqa'], onYourReply: true }).body).toBe(
+      'wallqa answered your reply in poker/11',
+    )
+  })
+
+  it('works on a wall', () => {
+    const alert = alertFor({ room: '~ryan', postNo: 3, unread: 1, authors: ['tuck'] })
+    expect(alert.body).toBe('tuck replied in ~ryan/3')
+    expect(alert.url).toBe('/~ryan/3')
+  })
+
+  it('says only that something is waiting, before the database can say who', () => {
+    expect(alertFor(at).body).toBe('one reply is waiting')
+    expect(alertFor({ ...at, unread: 4, authors: null }).body).toBe('4 replies are waiting')
+  })
+
+  it('never carries what was said', async () => {
     let payload = ''
     const send: Transport = async (_d, body) => ((payload = body), 201)
-    await sendDue(database([claim()]), KEYS, send)
-    expect(Object.keys(JSON.parse(payload)).sort()).toEqual(['body', 'tag', 'title', 'url'])
+    await sendDue(database([claim({ authors: ['wallqa'], on_your_reply: false })]), KEYS, send)
+    const alert = JSON.parse(payload)
+    expect(Object.keys(alert).sort()).toEqual(['body', 'tag', 'title', 'url'])
+    expect(alert.body).toBe('wallqa replied in music/12')
   })
 })
 

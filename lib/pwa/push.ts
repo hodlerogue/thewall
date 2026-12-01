@@ -200,7 +200,7 @@ export async function turnOn(env: Env): Promise<Line[]> {
 
   return [
     { text: 'alerts are on for this device.', tone: 'accent' },
-    { text: 'no words and no names in them — just that somebody answered you. notify push off stops them.', tone: 'faint' },
+    { text: 'they say who answered and where, never what. notify push off stops them.', tone: 'faint' },
     ...(result.replaced
       ? [{ text: 'that made six devices, so the one used longest ago stopped getting alerts.', tone: 'faint' as const }]
       : []),
@@ -303,6 +303,6 @@ export async function offerAfterSaying(env: Env, session: Session): Promise<Line
   return [
     { text: '' },
     { text: 'want an alert on this device when somebody answers you? y or n.', tone: 'accent' },
-    { text: 'no words and no names in it. anything else you type just carries on.', tone: 'faint' },
+    { text: 'it says who and where, never what. anything else you type just carries on.', tone: 'faint' },
   ]
 }

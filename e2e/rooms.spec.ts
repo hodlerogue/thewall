@@ -412,9 +412,14 @@ test('what you write in the demo is there when you look again', async ({ page })
   await type(page, 'go 12')
   const thread = scrollback(page).locator('.line', { hasText: 'the warped ones still play' }).last()
   await expect(thread).toBeVisible()
+  // Printed twice now — once at the end of the thread's tail when it lands,
+  // once in the thread `go 12` shows — and numbered 3 both times, never 1.
   await expect(
-    scrollback(page).locator('.line', { hasText: /^3 {2}\w+, just now$/ }),
-  ).toHaveCount(1)
+    scrollback(page).locator('.line', { hasText: /^3 {2}\w+, just now$/ }).last(),
+  ).toBeVisible()
+  await expect(
+    scrollback(page).locator('.line', { hasText: /^1 {2}\w+, just now$/ }),
+  ).toHaveCount(0)
 })
 
 /*

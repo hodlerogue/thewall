@@ -319,9 +319,9 @@ comes from a browser: a parent that does not exist, is a wall, or is the room
 being made is dropped — **and the room is still made**. Refusing there would
 lose somebody's sentence over a label they never asked for.
 
-**Alerts never carry words or names, and nothing sends them but the database's
-say-so.** `claim_pushes` returns no text and no names, so the sender has nothing
-to leak, and it marks before it sends so two kicks cannot double up. The kick
+**Alerts never carry words, and nothing sends them but the database's say-so.**
+They say who answered and where. `claim_pushes` returns names and the thread but
+no text, so the sender has no words to leak, and it marks before it sends so two kicks cannot double up. The kick
 route is public on purpose: it decides nothing. The trigger that calls it must
 never be able to stop a reply. The browser's permission question is asked
 before anything is awaited, or Safari refuses to show it, and

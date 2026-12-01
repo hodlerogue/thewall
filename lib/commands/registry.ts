@@ -13,12 +13,13 @@
  */
 
 import { parseFlags, parseSince, splitStages } from '@/lib/commands/pipeline'
-import { ROOM_PAGE, type Env, type ReportTarget } from '@/lib/shell/env'
+import { ROOM_PAGE, type Env, type MailItem, type ReportTarget } from '@/lib/shell/env'
 import { formatAgo, type PostHit, type PostQuery, type RoomHit } from '@/lib/shell/model'
 import {
   renderFeed,
   renderPost,
   renderPosts,
+  renderThreadTail,
   OLDER_SAID,
   PROFILE_PAGE,
   renderProfile,
@@ -29,7 +30,7 @@ import {
   saidBy,
 } from '@/lib/shell/render'
 import type { RoomList } from '@/lib/shell/model'
-import { NAME_WAY_OUT, type Session } from '@/lib/shell/session'
+import { NAME_WAY_OUT, type Session, type WriteResult } from '@/lib/shell/session'
 import { USAGE } from '@/lib/commands/manual'
 import { ABOUT_SUMMARY } from '@/lib/guide/about'
 import { FEEDBACK_ROOM } from '@/lib/support/widget'
@@ -446,10 +447,35 @@ async function sendReply(
 
   const written = await session.write(target, body, { toReply, elsewhere })
   return {
-    lines: written.lines,
+    lines: await inThread(args.env, written, location, session.name()),
     retry: written.failed ? args.arg : undefined,
     answered: written.answered,
   }
+}
+
+/**
+ * An answer, shown in its thread: the post's opening, the last few replies,
+ * and yours at the end. Falls back to the answer's own line whenever the
+ * thread cannot be read back, which is no worse than it was.
+ */
+async function inThread(
+  env: Env,
+  written: WriteResult,
+  standing: Location,
+  me: string | null,
+): Promise<Line[]> {
+  const at = written.answered
+  if (written.failed || !at || written.replyNo === undefined) return written.lines
+  const post = await env.getPost(at.room, at.postId).catch(() => undefined)
+  // The reply has to be there, and be yours, before the thread can end on it.
+  const mine = post?.replies.find((reply) => reply.id === written.replyNo)
+  if (!post || !mine || mine.author !== me) return written.lines
+  const here = standing.room === at.room && standing.postId === at.postId
+  return renderThreadTail(at.room, post, {
+    mine: written.replyNo,
+    address: !here,
+    rest: here ? 'look for the rest.' : `go ${at.room}/${at.postId} for the rest.`,
+  })
 }
 
 /** One line of `doctor`, aligned so a column of them can be read down. */
@@ -1289,7 +1315,7 @@ export const COMMANDS: readonly Command[] = [
       const written = await session.write(location, arg, { addressed: context !== 'commons' })
       // §3.9 — nothing typed is ever lost, including to a network blip.
       return {
-        lines: written.lines,
+        lines: await inThread(env, written, location, session.name()),
         retry: written.failed ? arg : undefined,
         answered: written.answered,
       }
@@ -2035,7 +2061,7 @@ export const COMMANDS: readonly Command[] = [
     contexts: ALL,
     gloss: () => 'replies waiting for you',
     detail: () =>
-      'shows replies to things you said, each with the address to walk to — oldest at the top, so the newest is the one nearest the prompt. reading them clears the count. nothing arrives unless you asked: notify on is one email a day, and notify push on is an alert on this device.',
+      'shows replies to things you said, each with the address to walk to — oldest at the top, so the newest is the one nearest the prompt, shown in its thread with what is unread marked. reading them clears the count. nothing arrives unless you asked: notify on is one email a day, and notify push on is an alert on this device.',
     insert: () => 'mail',
     wrongContext: () => '',
     async run({ env, session, location }) {
@@ -2076,10 +2102,37 @@ export const COMMANDS: readonly Command[] = [
         lines.push({ text: '' })
       }
 
+      /*
+       * The newest thread, shown as a thread.
+       *
+       * Reported from a phone: `mail` printed a reply with no post and no other
+       * replies around it, and the next thing typed — `reply good one` —
+       * answered the post rather than that reply, because nothing on the
+       * screen said what the reply was or what number it had. So the thread the
+       * newest reply is in gets its opening and its last few replies, unread
+       * ones marked, and the hint names the reply. Every other thread stays one
+       * line per reply: this is an inbox, and it can span a hundred threads.
+       */
+      const newestItem = items[0]
+      const thread = await env.getPost(newestItem.room, newestItem.postId).catch(() => undefined)
+      const inIt = (item: MailItem) => item.room === newestItem.room && item.postId === newestItem.postId
+      const unread = (reply: { author: string; body: string; createdAt: Date }) =>
+        items.some(
+          (item) =>
+            inIt(item) &&
+            item.author === reply.author &&
+            item.body === reply.body &&
+            item.createdAt.getTime() === reply.createdAt.getTime(),
+        )
+      // Only once the thread has been read back and its unread replies found in
+      // it. Otherwise everything stays in the list, as it always was.
+      const shown = thread?.replies.some(unread) ? thread : undefined
+      const listed = shown ? items.filter((item) => !inIt(item)) : items
+
       // Oldest first, so the newest reply is the last thing written and the
       // scrollback's snap-to-bottom lands on it. See `oldestFirst` in
       // lib/shell/render.ts.
-      for (const item of [...items].reverse()) {
+      for (const item of [...listed].reverse()) {
         /*
          * The address first, because a notification you cannot walk to is just
          * an alert — and here it is also the thing you tap to answer, which is
@@ -2099,7 +2152,29 @@ export const COMMANDS: readonly Command[] = [
         )
         lines.push({ text: item.body, depth: 1 })
       }
-      lines.push({ text: '' })
+      if (listed.length > 0) lines.push({ text: '' })
+
+      const address = `${newestItem.room}/${newestItem.postId}`
+      const standing = location.room === newestItem.room && location.postId === newestItem.postId
+      const latest = shown?.replies.filter(unread).at(-1)
+      if (shown && latest) {
+        lines.push(
+          ...renderThreadTail(newestItem.room, shown, {
+            fresh: unread,
+            address: !standing,
+            rest: standing ? 'look for the rest.' : `go ${address} for the rest.`,
+          }),
+        )
+        lines.push({ text: '' })
+        lines.push({
+          text: standing
+            ? `reply ${latest.id} <something> answers ${latest.author}. reply <something> answers the post.`
+            : `go ${address}, then reply ${latest.id} <something> answers ${latest.author}.`,
+          tone: 'faint',
+          hint: true,
+        })
+        return { lines, mail: 0 }
+      }
 
       /*
        * No steps at all, now that there are none to take.
@@ -2109,19 +2184,6 @@ export const COMMANDS: readonly Command[] = [
        * this list, so the address printed against every line is now something
        * you can answer *with* rather than only walk to. Reading it is still
        * offered second, because sometimes you want the thread first.
-       */
-      /*
-       * The shortest form that works from where you are standing.
-       *
-       * `mail` runs from anywhere, so it printed the whole address every time —
-       * and standing in kitchen, being told to type `reply kitchen/6` is being
-       * taught the long way round to a door you are already at. Reported that
-       * way: "inside of kitchen all i have to do is go 6, so that seems
-       * misleading. I know it still works, but not the fastest way."
-       *
-       * The room is compared rather than the context, because a wall is a room
-       * and `~marisol/2` shortens to `2` while standing on it for exactly the
-       * same reason.
        */
       const here = items[0].room === location.room
       const newest = here ? `${items[0].postId}` : `${items[0].room}/${items[0].postId}`
@@ -2160,7 +2222,7 @@ export const COMMANDS: readonly Command[] = [
      */
     gloss: () => 'the daily email and alerts, and how to stop them',
     detail: () =>
-      'one email a day, and only on days somebody answered you — a quiet week is a silent week. it is on from the moment you have an account. alerts are separate and only if you ask, on each device: notify push on. they say that somebody answered you, never what or who, once per thread for ten minutes, and at most twenty an hour. notify off stops the email and every alert; notify email off just the email; notify push off just this device. nothing else is ever sent to you, and your address is never shown to anybody.',
+      'one email a day, and only on days somebody answered you — a quiet week is a silent week. it is on from the moment you have an account. alerts are separate and only if you ask, on each device: notify push on. they say who answered you and where, never what, once per thread for ten minutes, and at most twenty an hour. notify off stops the email and every alert; notify email off just the email; notify push off just this device. nothing else is ever sent to you, and your address is never shown to anybody.',
     insert: () => 'notify ',
     wrongContext: () => '',
     async run({ arg, env, session }) {
