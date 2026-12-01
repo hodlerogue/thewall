@@ -156,6 +156,25 @@ describe('the privacy policy', () => {
 })
 
 describe('the terms', () => {
+  it('say what email an account brings, and that team updates need a yes', () => {
+    /*
+     * The terms are what somebody agrees to by making an account, and they
+     * never said that an account gets email at all. Every kind is named, each
+     * with its off switch, and updates from the team are bound to a yes.
+     */
+    const account = TERMS.sections.find((s) => s.heading === 'Your account')!.body.join(' ')
+    expect(account).toContain('your sign-in key when you ask for one')
+    expect(account).toContain('one summary a day on days somebody answered you, which notify off stops')
+    expect(account).toContain('Alerts on a device come only if you allow them there, and notify push off stops them')
+    expect(account).toContain('Updates from the team are sent only if you said yes — when signup asks, or with news on')
+    expect(account).toContain('news off, or the link at the bottom of any of them, stops them')
+    expect(account).toContain('Nothing else is sent to you.')
+
+    const summary = TERMS.summary.join(' ')
+    expect(summary).toContain('updates from the team only if you said yes — news off stops those.')
+    expect(TERMS.summary.length).toBeLessThanOrEqual(10)
+  })
+
   const full = TERMS.sections.flatMap((s) => s.body).join('\n').toLowerCase()
 
   it('say what happens when somebody breaks them, and how to ask why', () => {

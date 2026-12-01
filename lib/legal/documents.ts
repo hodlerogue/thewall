@@ -219,6 +219,7 @@ export const TERMS: Document = {
     'you can change your name whenever you like. the one you leave behind is free for anyone.',
     'you can make rooms, three a week. a room you make is not yours — it has no owner.',
     'accounts can be removed for the things above, and you can ask why.',
+    'an account gets your sign-in key and a daily summary of replies (notify off stops it). updates from the team only if you said yes — news off stops those.',
     ...(jurisdiction()
       ? []
       : ['', 'heads up: the governing law clause isn’t filled in yet.']),
@@ -250,6 +251,7 @@ export const TERMS: Document = {
         'One person, one account, unless you are asked otherwise. Making accounts in bulk is the one thing here with an automated defense, and it will simply stop working.',
         'Your name is yours while you hold it. You can change it as often as you like by typing rename — and the name you leave is immediately available to anyone else. If that matters to you, do not release a name you want to keep.',
         'A name that has recently changed hands is marked as such on the profile of whoever holds it now, so nobody can quietly inherit your conversations.',
+        'Having an account means we email you two things: your sign-in key when you ask for one, and one summary a day on days somebody answered you, which notify off stops. Alerts on a device come only if you allow them there, and notify push off stops them. Updates from the team are sent only if you said yes — when signup asks, or with news on — and news off, or the link at the bottom of any of them, stops them. Nothing else is sent to you.',
       ],
     },
     {

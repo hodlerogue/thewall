@@ -14,7 +14,7 @@ import type { Line } from '@/lib/shell/types'
  */
 
 const YES: Line[] = [
-  { text: 'yes, then. the occasional update from the team, now and then.', tone: 'accent' },
+  { text: 'yes, then. you’ll get the occasional update from the team.', tone: 'accent' },
   { text: 'news off stops them, and so does the link at the bottom of every one.', tone: 'faint' },
 ]
 

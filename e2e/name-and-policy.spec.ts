@@ -96,10 +96,16 @@ test.describe('terms and privacy', () => {
         'operated by Promethean Ventures LLC, an Arizona limited liability company',
       )
     }
+    await page.goto('/terms')
+    await expect(page.locator('body')).toContainText(
+      'Updates from the team are sent only if you said yes',
+    )
     await page.goto('/commons')
     await prompt(page).waitFor()
     await type(page, 'privacy')
     await expect(scrollback(page)).toContainText('promethean ventures llc')
+    await type(page, 'terms')
+    await expect(scrollback(page)).toContainText('updates from the team only if you said yes')
   })
 
   test('are readable in the prompt, without an account', async ({ page }) => {
