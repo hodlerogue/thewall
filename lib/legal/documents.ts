@@ -86,10 +86,19 @@ export interface Document {
   sections: readonly Section[]
 }
 
+/**
+ * Who "we" are, in both documents: the company that operates the site, which
+ * is the party you contract with and the controller of your data. Named once
+ * here so the two documents and the shell cannot name it differently.
+ */
+export const OPERATOR = 'Promethean Ventures LLC'
+export const OPERATOR_KIND = 'an Arizona limited liability company'
+
 export const PRIVACY: Document = {
   title: 'privacy',
   path: '/privacy',
   summary: [
+    `thewall is operated by ${OPERATOR.toLowerCase()}, ${OPERATOR_KIND.toLowerCase()} — that is the “we” here.`,
     'reading thewall is anonymous. no account, no cookie, no analytics, no trackers.',
     'if you make an account we keep the name you chose, your email address, and what you post.',
     'if you make a room, we record that you made it. nobody else can see that.',
@@ -103,8 +112,8 @@ export const PRIVACY: Document = {
     {
       heading: 'Who is responsible',
       body: [
-        `thewall.social is run by one person. For anything in this policy — access, deletion, correction, or a complaint — write to ${CONTACT} and you will get a human.`,
-        'If you are in the UK or EU, that person is the "controller" for the purposes of the UK GDPR and the EU GDPR. There is no Data Protection Officer, because the scale does not require one.',
+        `thewall.social is operated by ${OPERATOR}, ${OPERATOR_KIND} ("we", "us"). It is run day to day by one person. For anything in this policy — access, deletion, correction, or a complaint — write to ${CONTACT} and you will get a human.`,
+        `If you are in the UK or EU, ${OPERATOR} is the "controller" for the purposes of the UK GDPR and the EU GDPR. There is no Data Protection Officer, because the scale does not require one.`,
       ],
     },
     {
@@ -206,7 +215,7 @@ export const TERMS: Document = {
     'what you write stays yours. posting it here gives us permission to show it here, nothing more.',
     'you can change your name whenever you like. the one you leave behind is free for anyone.',
     'you can make rooms, three a week. a room you make is not yours — it has no owner.',
-    'this is one person’s side project. it can break, and it can end.',
+    `this is a side project, operated by ${OPERATOR.toLowerCase()} and run by one person. it can break, and it can end.`,
     'accounts can be removed for the things above, and you can ask why.',
     ...(jurisdiction()
       ? []
@@ -218,7 +227,8 @@ export const TERMS: Document = {
     {
       heading: 'What this is',
       body: [
-        'thewall.social is a small social site run by one person as a side project. It is free, it makes no money, and it comes with no promises about uptime, backups or how long it will exist.',
+        `thewall.social is operated by ${OPERATOR}, ${OPERATOR_KIND} ("we", "us"). These terms are an agreement between you and ${OPERATOR}.`,
+        'It is a small social site run by one person as a side project. It is free, it makes no money, and it comes with no promises about uptime, backups or how long it will exist.',
         'Reading does not require agreeing to anything. There is no account, nothing is stored about you, and you can close the tab having left nothing behind. These terms are about having an account.',
       ],
     },
@@ -292,7 +302,7 @@ export const TERMS: Document = {
       heading: 'No promises',
       body: [
         'This is provided as it is. There is no warranty of any kind, no guarantee it will be available, and no guarantee that anything you post will still be here tomorrow. Keep your own copy of anything you would miss.',
-        'To the extent the law allows, the person running this is not liable for anything arising from your use of it. Nothing here limits liability for death, personal injury, or fraud, because it cannot.',
+        `To the extent the law allows, neither ${OPERATOR} nor the person who runs the site for it is liable for anything arising from your use of it. Nothing here limits liability for death, personal injury, or fraud, because it cannot.`,
         'This site can be shut down at any time, for any reason, including boredom. You would be told first if there is any way to tell you.',
       ],
     },

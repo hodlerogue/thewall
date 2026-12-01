@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CONTACT, DOCUMENTS, PRIVACY, TERMS, jurisdiction } from '@/lib/legal/documents'
+import { CONTACT, DOCUMENTS, OPERATOR, OPERATOR_KIND, PRIVACY, TERMS, jurisdiction } from '@/lib/legal/documents'
 
 /**
  * A policy is a promise about what the code does, so the things worth testing
@@ -43,6 +43,47 @@ describe('both documents', () => {
       // Short enough that somebody actually reads it in a scrollback.
       expect(doc.summary.length, doc.title).toBeLessThanOrEqual(10)
     }
+  })
+})
+
+describe('who operates the site', () => {
+  /*
+   * Neither document named anybody: "run by one person" was the contracting
+   * party and, for the privacy policy, the controller. The company is both now,
+   * and has to be named where "we" is first used, in both documents and both
+   * shell summaries, the same way every time.
+   */
+  const opening = (doc: (typeof DOCUMENTS)[number]) => doc.sections[0].body.join(' ')
+
+  it('is named in full at the start of both documents', () => {
+    for (const doc of DOCUMENTS) {
+      expect(opening(doc), doc.title).toContain(`${OPERATOR}, ${OPERATOR_KIND}`)
+      expect(opening(doc), doc.title).toContain('("we", "us")')
+    }
+  })
+
+  it('is named in both shell summaries', () => {
+    for (const doc of DOCUMENTS) {
+      expect(doc.summary.join('\n').toLowerCase(), doc.title).toContain(OPERATOR.toLowerCase())
+    }
+  })
+
+  it('is the controller, and the other party to the terms', () => {
+    expect(opening(PRIVACY)).toContain(`${OPERATOR} is the "controller"`)
+    expect(opening(TERMS)).toContain(`an agreement between you and ${OPERATOR}`)
+  })
+
+  it('is who the liability clause speaks for, not only a person', () => {
+    const terms = TERMS.sections.flatMap((s) => s.body).join(' ')
+    expect(terms).toContain(`neither ${OPERATOR} nor the person who runs the site for it is liable`)
+    expect(terms).not.toContain('the person running this is not liable')
+  })
+
+  it('is an Arizona company under Arizona law, with no street address published', () => {
+    expect(OPERATOR_KIND).toBe('an Arizona limited liability company')
+    expect(jurisdiction()?.law).toBe('the State of Arizona, United States')
+    const everything = DOCUMENTS.flatMap((d) => [...d.summary, ...d.sections.flatMap((s) => s.body)]).join(' ')
+    expect(everything).not.toMatch(/\b\d{2,6} [A-Z][a-z]+ (Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Way|Blvd)\b/)
   })
 })
 

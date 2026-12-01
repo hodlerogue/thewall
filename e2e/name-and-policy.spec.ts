@@ -89,6 +89,19 @@ test.describe('a name that changed hands', () => {
 })
 
 test.describe('terms and privacy', () => {
+  test('name who operates the site, on the page and in the prompt', async ({ page }) => {
+    for (const path of ['/terms', '/privacy']) {
+      await page.goto(path)
+      await expect(page.locator('body')).toContainText(
+        'operated by Promethean Ventures LLC, an Arizona limited liability company',
+      )
+    }
+    await page.goto('/commons')
+    await prompt(page).waitFor()
+    await type(page, 'privacy')
+    await expect(scrollback(page)).toContainText('promethean ventures llc')
+  })
+
   test('are readable in the prompt, without an account', async ({ page }) => {
     await page.goto('/commons')
     await type(page, 'privacy')
