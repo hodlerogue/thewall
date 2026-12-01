@@ -187,6 +187,28 @@ body {
  * being swapped for another rather than as the prompt arriving underneath the
  * room you were already looking at.
  */
+/*
+ * Before the shell boots: the markup page for readers without JavaScript, the
+ * prompt's own frame for everybody else. `data-js` is set in the document head
+ * before first paint, so neither flashes on the way to the other.
+ */
+html[data-js] .boot-readable {
+  display: none;
+}
+
+.boot-frame {
+  display: contents;
+}
+
+html:not([data-js]) .boot-frame {
+  display: none;
+}
+
+/* Kept in the layout so the prompt does not shift when the name arrives. */
+.prompt-label-booting {
+  visibility: hidden;
+}
+
 .readable {
   color: var(--fg);
   max-width: 100%;
