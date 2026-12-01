@@ -62,10 +62,12 @@ describe('who operates the site', () => {
     }
   })
 
-  it('is named in both shell summaries', () => {
-    for (const doc of DOCUMENTS) {
-      expect(doc.summary.join('\n').toLowerCase(), doc.title).toContain(OPERATOR.toLowerCase())
-    }
+  it('is named in the privacy summary; the terms name it in full', () => {
+    // The terms summary lost its "side project" line on purpose; the full
+    // terms still open with the operator and keep the no-promises wording.
+    expect(PRIVACY.summary.join('\n').toLowerCase()).toContain(OPERATOR.toLowerCase())
+    expect(TERMS.summary.join('\n')).not.toMatch(/side project/)
+    expect(TERMS.sections.flatMap((s) => s.body).join(' ')).toContain('There is no warranty of any kind')
   })
 
   it('is the controller, and the other party to the terms', () => {
@@ -300,26 +302,36 @@ describe('what the site promises about email', () => {
     expect(policy).toMatch(/notify off/)
   })
 
-  it('promises the address is never used for marketing, and means it', () => {
+  it('promises the address is never used for marketing, with one exception that needs a yes', () => {
     /*
      * The load-bearing sentence, and the reason this is a test rather than a
      * comment. Mailing these people about anything other than this site — a
      * second project, a launch, an announcement — is the exact thing this
      * forecloses, and it is easy to forget having written it.
      *
-     * If it ever stops being true, this test is the thing that has to be
-     * deleted first, deliberately, by somebody who has read this.
+     * It was changed once, deliberately: the occasional update from the team,
+     * opt-in. Stated as the exception, in the same sentence, bound to a yes.
      */
     const { policy } = surfaces()
-    expect(policy).toMatch(/never used for marketing/i)
+    expect(policy).toMatch(/never used for marketing — with one exception, the occasional update from the team, sent only if you said yes/i)
   })
 
-  it('names every kind of mail it will ever send, and there are two', () => {
-    // A sign-in key and a reply summary. Anything else needs its own consent,
-    // its own paragraph here, and its own way out — not a quiet third use of a
-    // list somebody joined for something else.
+  it('names every kind of mail it will ever send, and there are three', () => {
+    // A sign-in key, a reply summary, and updates from the team for those who
+    // said yes. The third has its own consent, its own paragraph here, and its
+    // own way out — which is the rule a third kind of mail had to meet.
     const { policy } = surfaces()
     expect(policy).toMatch(/sign-in link/i)
     expect(policy).toMatch(/summary a day/i)
+    expect(policy).toMatch(/update from the team/i)
+  })
+
+  it('says updates are opt-in, and every way to say no', () => {
+    const { policy } = surfaces()
+    expect(policy).toMatch(/only if you said yes/i)
+    expect(policy).toMatch(/Nothing is recorded as a yes unless you typed yes/)
+    expect(policy).toMatch(/news off/)
+    expect(policy).toMatch(/link at the bottom of any update/)
+    expect(PRIVACY.summary.join(' ')).toMatch(/updates from the team only if you said yes — news off/)
   })
 })

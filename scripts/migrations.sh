@@ -67,6 +67,7 @@ MIGRATION_PROBES=(
   "20261110000000_answers_to_your_reply_are_mail.sql|select to_regclass('public.answers') is not null"
   "20261110010000_push.sql|select to_regclass('public.push_subscriptions') is not null"
   "20261201000000_alerts_say_who.sql|select pg_get_function_result('public.claim_pushes(integer)'::regprocedure) like '%authors%'"
+  "20261201010000_team_updates.sql|select to_regclass('public.news_settings') is not null"
 )
 
 probe_for() {

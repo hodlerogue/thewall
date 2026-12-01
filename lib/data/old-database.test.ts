@@ -202,3 +202,22 @@ describe('alerts, before their migration', () => {
   })
 })
 
+describe('team updates, before their migration', () => {
+  it('report that this database cannot record them, so signup does not ask', async () => {
+    const { client } = oldDatabase()
+    const env = supabaseEnv(client)
+    expect(await env.newsState()).toBeNull()
+    expect(await env.setNews(true, 'news on')).toEqual({
+      ok: false,
+      reason: 'updates from the team aren’t switched on here yet.',
+    })
+  })
+
+  it('leave news saying so, and nothing else broken', async () => {
+    const { client } = oldDatabase()
+    const run = createRunner(supabaseEnv(client), ['commons'], new Session({} as SignupApi, {} as Writer, 'marisol'))
+    expect(text((await run('news', {})).lines)).toContain('aren’t switched on here yet')
+    expect(text((await run('find schema', {})).lines)).toContain('on the old schema')
+  })
+})
+

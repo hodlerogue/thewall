@@ -137,6 +137,12 @@ export interface Env {
    * is also how the browser learns not to offer them. The rest quietly do
    * nothing there.
    */
+  /**
+   * The occasional update from the team, opt-in. Null wherever this database
+   * cannot record it yet, which is also how signup knows not to ask.
+   */
+  newsState(): Promise<boolean | null>
+  setNews(on: boolean, via: 'signup' | 'news on'): Promise<{ ok: true } | { ok: false; reason: string }>
   pushState(endpoint: string | null): Promise<PushState | null>
   pushSubscribe(device: {
     endpoint: string
@@ -265,6 +271,8 @@ export function fixtureEnv(
   // opposite of what the real site does, and the whole point of the demo is
   // that somebody arriving afterwards finds the same place.
   let notifying = true
+  // Off, like the real thing: nobody has said yes until they do.
+  let news = false
 
   // Named rather than returned inline, so getProfile can reuse searchPosts
   // instead of restating the query that decides what a person's posts are.
@@ -567,6 +575,15 @@ export function fixtureEnv(
     async setNotify(on: boolean) {
       notifying = on
       return { ok: true as const, on }
+    },
+
+    // The demo remembers the answer for the session, like notify, and sends nothing.
+    async newsState() {
+      return news
+    },
+    async setNews(on: boolean) {
+      news = on
+      return { ok: true as const }
     },
 
     // The demo sends nothing, so it has no alerts to offer.

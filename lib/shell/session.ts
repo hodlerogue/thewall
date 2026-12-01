@@ -771,6 +771,7 @@ export class Session {
     this.who = result.name
     this.mode = 'command'
     this.pendingName = null
+    this.joined = true
 
     const lines: Line[] = [
       // The source says what actually happened. A demo build has not sent
@@ -1098,6 +1099,15 @@ export class Session {
     if (said === 'y' || said === 'yes') return offer.yes()
     if (said === 'n' || said === 'no') return Promise.resolve(offer.no())
     return null
+  }
+
+  /** Whether an account was just made, so signup can end on one offer. Read once. */
+  private joined = false
+
+  takeJoined(): boolean {
+    const joined = this.joined
+    this.joined = false
+    return joined
   }
 
   /** Whether something just landed somewhere it can be answered. Read once. */

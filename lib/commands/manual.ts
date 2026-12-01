@@ -65,6 +65,11 @@ export const USAGE: Readonly<Record<string, readonly string[]>> = {
     'notify push on — alerts on this device',
     'notify push off — no alerts on this device',
   ],
+  news: [
+    'news — whether updates from the team are on',
+    'news on — the occasional update from the team',
+    'news off — no more of them',
+  ],
   rename: ['rename <name> — be called something else'],
   about: ['about — what this place is'],
   privacy: ['privacy — what is kept about you'],

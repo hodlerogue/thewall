@@ -32,6 +32,7 @@ import {
 import type { RoomList } from '@/lib/shell/model'
 import { NAME_WAY_OUT, type Session, type WriteResult } from '@/lib/shell/session'
 import { USAGE } from '@/lib/commands/manual'
+import { news } from '@/lib/commands/news'
 import { ABOUT_SUMMARY } from '@/lib/guide/about'
 import { FEEDBACK_ROOM } from '@/lib/support/widget'
 import { PRIVACY, TERMS } from '@/lib/legal/documents'
@@ -1854,6 +1855,7 @@ export const COMMANDS: readonly Command[] = [
         'logout',
         'mail',
         'notify',
+        'news',
         'rename',
         'theme',
         'hints',
@@ -2222,7 +2224,7 @@ export const COMMANDS: readonly Command[] = [
      */
     gloss: () => 'the daily email and alerts, and how to stop them',
     detail: () =>
-      'one email a day, and only on days somebody answered you — a quiet week is a silent week. it is on from the moment you have an account. alerts are separate and only if you ask, on each device: notify push on. they say who answered you and where, never what, once per thread for ten minutes, and at most twenty an hour. notify off stops the email and every alert; notify email off just the email; notify push off just this device. nothing else is ever sent to you, and your address is never shown to anybody.',
+      'one email a day, and only on days somebody answered you — a quiet week is a silent week. it is on from the moment you have an account. alerts are separate and only if you ask, on each device: notify push on. they say who answered you and where, never what, once per thread for ten minutes, and at most twenty an hour. notify off stops the email and every alert; notify email off just the email; notify push off just this device. nothing else is sent to you unless you say yes to updates from the team — see news — and your address is never shown to anybody.',
     insert: () => 'notify ',
     wrongContext: () => '',
     async run({ arg, env, session }) {
@@ -2293,6 +2295,36 @@ export const COMMANDS: readonly Command[] = [
             ? [{ text: 'off. no more email; alerts, if you have them, carry on.', tone: 'accent' }]
             : [{ text: 'off. nothing more will be sent — no email, and no alerts on any device.', tone: 'accent' }],
       }
+    },
+  },
+
+  {
+    /*
+     * The occasional update from the team, opt-in.
+     *
+     * Its own verb rather than a word under `notify`. That command is about
+     * replies to you and starts switched on; this is news from the team and
+     * starts off, and a person turning one off should never be able to think
+     * they had turned off the other.
+     */
+    verb: 'news',
+    aliases: ['updates', 'newsletter'],
+    contexts: ALL,
+    gloss: () => 'updates from the team, if you want them',
+    detail: () =>
+      'the occasional email from the team about what is new here. off unless you say yes — when signup asks, or with news on. news off stops it, and so does the link at the bottom of every one. separate from notify, which is about replies to you.',
+    insert: () => 'news ',
+    wrongContext: () => '',
+    async run({ arg, env, session }) {
+      if (session.name() === null) {
+        return {
+          lines: [
+            { text: 'you’re reading as a guest, so there’s nowhere to send anything.', tone: 'faint' },
+            { text: 'say something first and i’ll ask who you are.', tone: 'faint' },
+          ],
+        }
+      }
+      return { lines: await news(env, arg.trim().toLowerCase()) }
     },
   },
 

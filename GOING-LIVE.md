@@ -12,7 +12,7 @@ these fail silently — the site keeps loading and one feature is quietly dead.
 ## 1. The database
 
 Your project was set up when there were three migrations. There are now
-thirty-five. What the rest add: the column-scoped grants that close two console
+thirty-six. What the rest add: the column-scoped grants that close two console
 bypasses, mail, the kill switch, rename, erasure, walls, rooms people make, the
 feed, three more rooms, the daily email, rooms that grew out of a room, that
 email being on by default, never mailing an address that cannot receive, a
@@ -32,6 +32,8 @@ alerts on your phone (`20261110010000`; until it lands, and until
 `VAPID_PRIVATE_KEY` is set, nobody is offered them — see 2b),
 alerts that say who answered (`20261201000000`; until it lands they say
 "one reply is waiting"),
+team updates, opt-in (`20261201010000`; until it lands `news` says it isn't
+switched on and signup doesn't ask — nothing sends updates yet, see 2c),
 and the grant sweep below. **None of their features work until they are applied**, and none of
 them fail at build time — they fail in somebody's browser.
 
@@ -102,7 +104,7 @@ This is safe to run repeatedly now. On its first run against an existing project
 it probes for each migration, records the ones already there, and applies only
 the rest — nothing runs twice and nothing is skipped.
 
-**Worked when:** `db-check.sh` shows all thirty-five as `applied`, every room has
+**Worked when:** `db-check.sh` shows all thirty-six as `applied`, every room has
 something in the last two columns, and the anon role reads all five objects.
 
 ### Reports and the admin dashboard
@@ -268,6 +270,21 @@ backstop, since `pg_net` does not retry.
 something in a room, and a reply from a second account shows an alert within a
 few seconds. On an iPhone that needs iOS 16.4 or later and the site on the home
 screen.
+
+---
+
+## 2c. Updates from the team
+
+Opt-in, and only recorded so far. `20261201010000_team_updates.sql` stores who
+said yes, when, and how; signup asks once after the account exists, and `news
+on` / `news off` change it. Existing accounts are off: nothing is switched on for
+anybody.
+
+**Nothing sends updates yet.** Whatever does must take its list from
+`news_recipients()` — said yes, verified, not banned, a deliverable address — and
+put `newsUnsubscribeUrl(site, token)` (in `lib/auth/digest.ts`) at the bottom of
+each, with the same RFC 8058 headers the daily email uses. The link turns
+updates off and nothing else.
 
 ---
 

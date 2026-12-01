@@ -8,6 +8,7 @@ import {
 } from '@/lib/commands/registry'
 import type { Env } from '@/lib/shell/env'
 import { offerAfterSaying } from '@/lib/pwa/push'
+import { offerNews } from '@/lib/commands/news'
 import type { Session } from '@/lib/shell/session'
 import type { Chip, Context, Line, Location, RunOptions, RunResult, Runner } from '@/lib/shell/types'
 import { contextOf } from '@/lib/shell/types'
@@ -144,6 +145,11 @@ export function createRunner(
 
     if (session.isAsking() && options?.typed !== false) {
       const { lines, identity, retry, location: moved, answered } = await session.answer(input)
+      // An account was just made: signup ends on the one offer of team updates.
+      if (session.takeJoined()) {
+        const asked = await offerNews(env, session).catch(() => [])
+        return out({ lines: [...lines, ...asked], identity, retry, location: moved, answered })
+      }
       // `location` because an answer can now move you: naming what a room is
       // for opens it and walks you in, and dropping it here left the lines
       // saying "you are in it" while the prompt still named the old room.

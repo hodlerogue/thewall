@@ -71,6 +71,10 @@ iPhone they need iOS 16.4 or later and the site added to your home screen first.
 `notify push off` stops them on that device; `notify off` stops the email and
 every alert.
 
+Updates from the team come only if you say yes — signup asks once, or type
+`news on` any time. `news off` stops them, and so does the link at the bottom of
+every one. Nobody gets them without having said yes.
+
 Your email address is never shown to anyone. Type `privacy` for exactly what's
 kept, who can see it, and how to have your account deleted — and `terms` for
 the rules.
