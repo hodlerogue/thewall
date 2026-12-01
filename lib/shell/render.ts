@@ -1,6 +1,7 @@
 import {
   formatAgo,
   type Post,
+  type Reply,
   type PostHit,
   type Profile,
   type Room,
@@ -456,6 +457,86 @@ export function renderPosts(
       lines.push(repliesLine(post.replies.length, room, post.id, `${post.id}`))
     }
     lines.push({ text: '' })
+  }
+  return lines
+}
+
+/** How many replies a thread's tail shows before saying there are more. */
+export const TAIL_REPLIES = 3
+
+/** The first line of a post, short enough to stand for it. */
+const OPENING = 100
+function opening(body: string): string {
+  const first = body.split('\n')[0]
+  return first.length > OPENING ? `${first.slice(0, OPENING - 1)}…` : first
+}
+
+/**
+ * The end of a conversation: what it is about, and the last few things said.
+ *
+ * Printed by `mail` and after an answer lands. Both used to print a reply on
+ * its own — reported from a phone as a reply with "no post and no other
+ * replies around it", then a lone "3 ryan, just now" — on the reasoning that
+ * the thread was on the screen already. With a keyboard up a phone shows about
+ * eight lines, so it was not: it was in the scrollback, out of sight.
+ *
+ * So the opening of the post, then the tail. Not the whole thread, which is
+ * what `look` is for, and which would flood the screen every time.
+ *
+ * `fresh` marks what has not been read yet. `mine` is a reply you have just
+ * sent: the tail ends at it, and it shows as its header alone, because your
+ * words are on the echo line directly above.
+ */
+export function renderThreadTail(
+  room: string,
+  post: Post,
+  options: {
+    fresh?: (reply: Reply) => boolean
+    mine?: number
+    /** What to type to see everything, said when part of it is left out. */
+    rest: string
+    /**
+     * Whether to print the post's address. Not when you are standing in it:
+     * the prompt already says it, one line below.
+     */
+    address: boolean
+    now?: Date
+  },
+): Line[] {
+  const now = options.now ?? new Date()
+  const replies =
+    options.mine === undefined ? post.replies : post.replies.filter((reply) => reply.id <= options.mine!)
+  const fresh = replies.filter((reply) => options.fresh?.(reply)).length
+  // Every unread reply, up to a screen's worth, and never fewer than the usual tail.
+  const keep = Math.min(8, Math.max(TAIL_REPLIES + (options.mine === undefined ? 0 : 1), fresh))
+  const shown = replies.slice(-keep)
+  const left = replies.length - shown.length
+
+  const lines: Line[] = [
+    options.address
+      ? saidBy(`${room}/${post.id}`, `${post.author}, ${formatAgo(post.createdAt, now)}`)
+      : { text: `${post.author}, ${formatAgo(post.createdAt, now)}`, tone: 'dim' },
+    { text: opening(post.body), depth: 1 },
+  ]
+  if (left > 0) {
+    lines.push({
+      text: `${left} earlier ${left === 1 ? 'reply' : 'replies'} — ${options.rest}`,
+      tone: 'faint',
+      depth: 1,
+    })
+  }
+  for (const reply of shown) {
+    const mine = reply.id === options.mine
+    lines.push(
+      saidBy(
+        `${reply.id}`,
+        `${reply.author}, ${formatAgo(reply.createdAt, now)}${
+          reply.toReply === undefined ? '' : `  → ${reply.toReply}`
+        }`,
+        { depth: 1, tone: options.fresh?.(reply) ? 'accent' : 'dim' },
+      ),
+    )
+    if (!mine) lines.push({ text: reply.body, depth: 2 })
   }
   return lines
 }

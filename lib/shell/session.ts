@@ -195,6 +195,8 @@ export interface WriteResult {
   failed: boolean
   /** The post an answer landed on, when it was one. See `Line.counts`. */
   answered?: { room: string; postId: number }
+  /** The answer's own number, so the thread can be shown ending at it. */
+  replyNo?: number
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -1230,6 +1232,7 @@ export class Session {
         if (options.echoed === false) lines.push({ text: body, depth: 1 })
         return {
           answered: { room: location.room, postId: location.postId },
+          replyNo,
           lines,
           failed: false,
         }
