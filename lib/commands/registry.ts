@@ -2222,7 +2222,7 @@ export const COMMANDS: readonly Command[] = [
      */
     gloss: () => 'the daily email and alerts, and how to stop them',
     detail: () =>
-      'one email a day, and only on days somebody answered you — a quiet week is a silent week. it is on from the moment you have an account. alerts are separate and only if you ask, on each device: notify push on. they say that somebody answered you, never what or who, once per thread for ten minutes, and at most twenty an hour. notify off stops the email and every alert; notify email off just the email; notify push off just this device. nothing else is ever sent to you, and your address is never shown to anybody.',
+      'one email a day, and only on days somebody answered you — a quiet week is a silent week. it is on from the moment you have an account. alerts are separate and only if you ask, on each device: notify push on. they say who answered you and where, never what, once per thread for ten minutes, and at most twenty an hour. notify off stops the email and every alert; notify email off just the email; notify push off just this device. nothing else is ever sent to you, and your address is never shown to anybody.',
     insert: () => 'notify ',
     wrongContext: () => '',
     async run({ arg, env, session }) {

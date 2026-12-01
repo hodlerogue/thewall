@@ -50,6 +50,9 @@ export interface Claim {
   post_no: number
   unread: number
   devices: Device[] | null
+  /** Absent before 20261201000000. */
+  authors?: string[] | null
+  on_your_reply?: boolean | null
 }
 
 /** Sends one, and says what the push service answered. 0 means no answer. */
@@ -115,7 +118,13 @@ export async function sendDue(admin: Rpc, keys: PushKeys, send: Transport = webP
           outcome.dropped += 1
           return
         }
-        const alert = alertFor(claim.room, claim.post_no, claim.unread)
+        const alert = alertFor({
+          room: claim.room,
+          postNo: claim.post_no,
+          unread: claim.unread,
+          authors: claim.authors,
+          onYourReply: claim.on_your_reply,
+        })
         const status = await send(device, JSON.stringify(alert), keys, `t${claim.post_id}`)
 
         if (status >= 200 && status < 300) {

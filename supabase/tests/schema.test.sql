@@ -3285,12 +3285,13 @@ begin;
   select tests.ok(
     (select post_no = 7601 and room = 'poker'::citext and unread = 3
        and devices -> 0 ->> 'endpoint' = 'https://fcm.googleapis.com/fcm/send/one'
+       and authors = array['pushrep'] and not on_your_reply
        from public.claim_pushes ()),
-    'it names the thread, the count and the device'
+    'it names the thread, who answered, the count and the device'
   );
   select tests.ok(
-    pg_get_function_result('public.claim_pushes(integer)'::regprocedure) !~* 'body|author|name',
-    'and has no words or names to give the sender'
+    pg_get_function_result('public.claim_pushes(integer)'::regprocedure) !~* 'body',
+    'and has no words to give the sender, only names'
   );
 
   -- Who is not.
@@ -3321,7 +3322,10 @@ begin;
   select pg_temp.say(7640, interval '5 minutes', 'my reply', :'sub');
   insert into public.replies (post_id, author_id, body, to_reply_no)
   select id, :'rep', 'answering it', 1 from public.posts where post_no = 7640;
-  select tests.ok((select count(*) from public.claim_pushes () where post_no = 7640) = 1, 'a direct answer to your reply alerts you');
+  select tests.ok(
+    (select authors = array['pushrep'] and on_your_reply from public.claim_pushes () where post_no = 7640),
+    'a direct answer to your reply alerts you, and says so'
+  );
 
   -- The ceiling.
   delete from public.push_alerts;
@@ -3334,6 +3338,35 @@ begin;
     'twenty an hour, and the twenty-first waits'
   );
   select tests.ok((select count(*) from public.claim_pushes ()) = 0, 'and the ceiling holds');
+rollback;
+
+-- Who an alert names (20261201000000).
+begin;
+  insert into auth.users (id, aud, role, email) values
+    (:'sub', 'authenticated', 'authenticated', 'sub@mail.thewall.social'),
+    (:'rep', 'authenticated', 'authenticated', 'rep@mail.thewall.social'),
+    (:'bad', 'authenticated', 'authenticated', 'bad@mail.thewall.social');
+  insert into public.profiles (id, name, verified_at) values
+    (:'sub', 'pushsub', now()), (:'rep', 'pushrep', now()), (:'bad', 'pushthird', now());
+  update public.profiles set mail_seen_at = now() - interval '1 day' where id = :'sub';
+  insert into public.push_subscriptions (endpoint, profile_id, p256dh, auth, created_at)
+  values (:'url1', :'sub', 'k', 'a', now() - interval '3 hours');
+  insert into public.posts (room_slug, post_no, author_id, body, created_at)
+  values ('poker', 7900, :'sub', 'who will answer', now() - interval '1 hour');
+
+  -- Three replies waiting before any alert: two from one person, one from another.
+  insert into public.replies (post_id, author_id, body, created_at)
+  select id, :'rep', 'first', now() - interval '5 minutes' from public.posts where post_no = 7900;
+  insert into public.replies (post_id, author_id, body, created_at)
+  select id, :'bad', 'second', now() - interval '3 minutes' from public.posts where post_no = 7900;
+  insert into public.replies (post_id, author_id, body, created_at)
+  select id, :'rep', 'third', now() - interval '1 minute' from public.posts where post_no = 7900;
+
+  select tests.ok(
+    (select authors = array['pushrep', 'pushthird'] and not on_your_reply
+       from public.claim_pushes () where post_no = 7900),
+    'an alert names who answered your post, newest first, each once'
+  );
 rollback;
 
 -- Who may do what, and which addresses are allowed.

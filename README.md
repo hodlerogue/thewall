@@ -381,7 +381,7 @@ phone, because the same section says "no notification means no reason to
 return" and a count you only see once you are already here does not bring
 anybody back. What survived is consent and silence about content: alerts are
 asked for once per device, after you have said something that can be answered;
-they never carry words or names; one per thread for ten minutes and twenty an
+they say who answered and where, never what; one per thread for ten minutes and twenty an
 hour at most. Sending is immediate without a secret in the database: a reply
 makes the database POST an empty request to `/api/push/kick`, which only makes
 the server ask `claim_pushes` who is owed an alert. Each one carries its `room/id`, since a notification you cannot walk to is
