@@ -8,6 +8,7 @@ import { echoOf } from '@/lib/commands/run'
 import { withOneMoreReply } from '@/lib/shell/render'
 import { describeError } from '@/lib/shell/errors'
 import { SLOW_MS, within } from '@/lib/shell/deadline'
+import { PASTE_NOTICE, guardPaste } from '@/lib/shell/paste'
 import type { Chip, Line, Location, Runner } from '@/lib/shell/types'
 import { locationToPath, pathToLocation, promptLabel } from '@/lib/shell/types'
 import { Session } from '@/lib/shell/session'
@@ -152,6 +153,23 @@ export function Terminal({
 
   const scrollbackRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  /*
+   * Typed, not pasted. A paste longer than a few words is refused and said so,
+   * once — a second refusal right under the first adds nothing. Not a hint:
+   * `hints off` should not leave somebody wondering why nothing appeared.
+   * See lib/shell/paste.ts for what is let through and why.
+   */
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el || booting) return
+    return guardPaste(el, () => {
+      pinnedToBottom.current = true
+      setLines((prev) =>
+        prev.at(-1)?.text === PASTE_NOTICE ? prev : append(prev, [{ text: PASTE_NOTICE, tone: 'faint' }]),
+      )
+    })
+  }, [booting])
   // A ref rather than the state, because `submit` must see the current value
   // synchronously — two Enters land in the same tick.
   const inFlight = useRef(false)

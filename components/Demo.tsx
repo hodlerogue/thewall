@@ -16,6 +16,7 @@ import {
 import { answerAs, demoWorld, fixtureSignup, fixtureWriter, newestBy } from '@/lib/shell/demo'
 import { fixtureEnv } from '@/lib/shell/env'
 import { describeError } from '@/lib/shell/errors'
+import { PASTE_NOTICE, guardPaste } from '@/lib/shell/paste'
 import { renderRoomList } from '@/lib/shell/render'
 import { Session } from '@/lib/shell/session'
 import type { Line, Location } from '@/lib/shell/types'
@@ -136,6 +137,17 @@ export function Demo({ children }: { children?: React.ReactNode }) {
    */
   const print = useCallback((incoming: readonly Line[]) => {
     setLines((current) => append(current, incoming))
+  }, [])
+
+  // Typed, not pasted, here as on the site — see lib/shell/paste.ts.
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    return guardPaste(el, () =>
+      setLines((current) =>
+        current.at(-1)?.text === PASTE_NOTICE ? current : append(current, [{ text: PASTE_NOTICE, tone: 'faint' }]),
+      ),
+    )
   }, [])
 
   // The pane scrolls itself and never the page. `scrollIntoView` would drag the
