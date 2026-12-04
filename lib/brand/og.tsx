@@ -94,7 +94,7 @@ export async function ogCard({
             alt=""
           />
           <div style={{ display: 'flex', marginLeft: 22, color: WARM['--accent'], fontSize: 40 }}>
-            thewall.social{path}
+            typd.run{path}
           </div>
         </div>
 

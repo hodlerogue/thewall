@@ -50,19 +50,19 @@ const LOBBY: Location = {}
 
 /** The short version, for the `about` command. Long enough to be honest. */
 export const ABOUT_SUMMARY: readonly string[] = [
-  'thewall is a social site with no algorithmic feed and no likes. the whole interface is this prompt.',
+  'typd is a social site with no algorithmic feed and no likes. the whole interface is this prompt.',
   'there are rooms. you walk into one, read what is there, and say something.',
   'reading needs no account. the first time you say something, you are asked for a name.',
   '',
   'type help for what you can type from here, or what <command> for any of it.',
-  'the whole rundown is at thewall.social/about.',
+  'the whole rundown is at typd.run/about.',
 ]
 
 export const ABOUT: readonly GuideSection[] = [
   {
     heading: 'What this is',
     body: [
-      'thewall.social is a social site where the entire interface is a command prompt. You type words, and it does things. No algorithm deciding what you see next, no like button, no follower count.',
+      'typd is a social site where the entire interface is a command prompt. You type words, and it does things. No algorithm deciding what you see next, no like button, no follower count.',
       'Everything here is written by a person, to be read by a person. That is the whole product.',
       'These steps take about five minutes, and every example can be typed as it stands.',
     ],
@@ -81,7 +81,7 @@ export const ABOUT: readonly GuideSection[] = [
     heading: 'Look around and walk in',
     step: true,
     body: [
-      'The text before your cursor — jameson:music/12$ — is your name, the room, and what you are reading. It is also the web address: thewall.social/music/12 is that post, and a link you can send somebody.',
+      'The text before your cursor — jameson:music/12$ — is your name, the room, and what you are reading. It is also the web address: typd.run/music/12 is that post, and a link you can send somebody.',
     ],
     examples: [
       { at: LOBBY, type: 'look', does: 'what is where you are standing' },
@@ -230,7 +230,7 @@ export const ABOUT: readonly GuideSection[] = [
   {
     heading: 'The rest',
     body: [
-      'terms and privacy print the short version in the prompt; thewall.social/terms and /privacy have the whole thing. If something is wrong, or you want everything about you deleted, the address is at the bottom of both.',
+      'terms and privacy print the short version in the prompt; typd.run/terms and /privacy have the whole thing. If something is wrong, or you want everything about you deleted, the address is at the bottom of both.',
     ],
   },
 ]

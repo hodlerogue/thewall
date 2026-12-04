@@ -130,7 +130,7 @@ export async function offerInstall(): Promise<Line[]> {
      * and "it" left open what was being added to what.
      */
     return [
-      { text: 'your browser should be asking whether to install thewall — answer it there.', tone: 'faint' },
+      { text: 'your browser should be asking whether to install typd — answer it there.', tone: 'faint' },
       { text: 'nothing came up?', tone: 'faint' },
       ...ELSEWHERE,
     ]

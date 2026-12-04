@@ -13,7 +13,7 @@ import { renderPost } from '@/lib/shell/render'
  * show a post differently from the page it links to.
  */
 
-export const alt = 'a post on thewall.social'
+export const alt = 'a post on typd'
 export const size = OG_SIZE
 export const contentType = OG_CONTENT_TYPE
 

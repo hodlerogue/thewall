@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { createAdminClient } from '@/lib/supabase/server'
 
 export const metadata: Metadata = {
-  title: 'unsubscribed — thewall.social',
+  title: 'unsubscribed — typd',
   // Nothing here should ever be indexed, and the page only means anything to
   // somebody holding a token from an email.
   robots: { index: false, follow: false },
@@ -54,7 +54,7 @@ export default async function Unsubscribe({
 
   return (
     <main className="page">
-      <h1>thewall.social</h1>
+      <h1>typd</h1>
 
       {outcome === 'done' && fromNews && (
         <>
@@ -97,7 +97,7 @@ export default async function Unsubscribe({
       )}
 
       <p className="quiet">
-        <Link href="/lobby">back to thewall</Link>
+        <Link href="/lobby">back to typd</Link>
       </p>
     </main>
   )

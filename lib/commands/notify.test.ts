@@ -174,12 +174,12 @@ describe('notify — on unless you say otherwise', () => {
 
 describe('what the email itself says', () => {
   const digest = { name: 'ryan', email: 'ryan@example.com', unread: 3, token: 'tok-123' }
-  const body = digestText(digest, 'https://thewall.social')
+  const body = digestText(digest, 'https://typd.run')
 
   it('says how many, and where to go', () => {
     expect(digestSubject(3)).toContain('3 replies')
     expect(body).toContain('3 replies are waiting')
-    expect(body).toContain('https://thewall.social/lobby')
+    expect(body).toContain('https://typd.run/lobby')
     expect(body).toContain('mail')
   })
 
@@ -199,7 +199,7 @@ describe('what the email itself says', () => {
   })
 
   it('carries the way out, in the body', () => {
-    expect(body).toContain(unsubscribeUrl('https://thewall.social', 'tok-123'))
+    expect(body).toContain(unsubscribeUrl('https://typd.run', 'tok-123'))
     expect(body).toContain('notify off')
   })
 

@@ -10,7 +10,7 @@ import { expect, test } from '@playwright/test'
 
 test('the dashboard is a page of its own, and says the demo has nothing to review', async ({ page }) => {
   await page.goto('/admin')
-  await expect(page.locator('h1')).toHaveText('thewall · admin')
+  await expect(page.locator('h1')).toHaveText('typd · admin')
   await expect(page.locator('main')).toContainText('This is the demo build')
 })
 

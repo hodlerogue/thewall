@@ -334,6 +334,14 @@ that record, and it is a separate table with a separate token from the daily
 email's, so turning one off can never turn off, or on, the other. Anything that
 sends updates reads `news_recipients()` and nothing else.
 
+**The site is typd, at typd.run; the code is still called thewall.** What a
+person sees says typd, and `lib/brand/rebrand.test.ts` fails if a user-facing
+string says thewall again. What browsers and the database already hold under the
+old name stays: the localStorage keys (renaming them would lose everybody's
+theme and hints), the notification tag, `CONTACT` until hello@typd.run receives
+mail, env and repo names. The old domain redirects in `netlify.toml`, keeping
+path and query, and must never match on the query.
+
 **New code has to run on the database as it was.** The site deploys when main
 moves and migrations are applied separately, sometimes days later. So a new
 argument to an existing function is sent only by the feature that needs it, a
@@ -343,7 +351,7 @@ stand-in for the older schema; add to it when you add a migration the app reads.
 
 **Adding a route to `app/` means adding a row to `reserved_slugs`.** Every entry
 there is a real path. A room called `terms` would be shadowed by `/terms`
-forever — `go terms` would work, `thewall.social/terms` would not, and §3.4
+forever — `go terms` would work, `typd.run/terms` would not, and §3.4
 would be quietly false for exactly one room.
 
 For the operator there are still two ways, and they answer different questions.

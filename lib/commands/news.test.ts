@@ -160,7 +160,7 @@ describe('news', () => {
 
 describe('the link in an update', () => {
   it('is the digest’s page, with its own list, so it only ever stops updates', () => {
-    expect(newsUnsubscribeUrl('https://thewall.social', 'abc')).toBe('https://thewall.social/unsubscribe?t=abc&list=news')
-    expect(unsubscribeUrl('https://thewall.social', 'abc')).not.toContain('list=')
+    expect(newsUnsubscribeUrl('https://typd.run', 'abc')).toBe('https://typd.run/unsubscribe?t=abc&list=news')
+    expect(unsubscribeUrl('https://typd.run', 'abc')).not.toContain('list=')
   })
 })

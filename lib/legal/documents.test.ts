@@ -39,7 +39,7 @@ describe('both documents', () => {
 
   it('say where to read the whole thing, since the shell only prints a summary', () => {
     for (const doc of DOCUMENTS) {
-      expect(doc.summary.join('\n'), doc.title).toContain(`thewall.social${doc.path}`)
+      expect(doc.summary.join('\n'), doc.title).toContain(`typd.run${doc.path}`)
       // Short enough that somebody actually reads it in a scrollback.
       expect(doc.summary.length, doc.title).toBeLessThanOrEqual(10)
     }

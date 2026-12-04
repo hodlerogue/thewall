@@ -43,7 +43,7 @@ describe('what may be pasted', () => {
   })
 
   it('says so in a line, in the site’s voice', () => {
-    expect(PASTE_NOTICE).toBe('thewall is typed, not pasted. links and short bits still paste.')
+    expect(PASTE_NOTICE).toBe('typd is typed, not pasted. links and short bits still paste.')
     expect(PASTE_NOTICE).toBe(PASTE_NOTICE.toLowerCase())
   })
 })

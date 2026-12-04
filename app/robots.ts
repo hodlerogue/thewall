@@ -16,7 +16,7 @@ import type { MetadataRoute } from 'next'
  * than here, where naming it would publish the shape of the URL.
  */
 export default function robots(): MetadataRoute.Robots {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://thewall.social'
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://typd.run'
 
   return {
     rules: {

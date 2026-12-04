@@ -19,7 +19,7 @@ import { FRONT_DOOR } from '@/lib/shell/types'
  * card rather than pretending.
  */
 
-export const alt = 'a room on thewall.social'
+export const alt = 'a room on typd'
 export const size = OG_SIZE
 export const contentType = OG_CONTENT_TYPE
 

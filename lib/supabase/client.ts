@@ -29,7 +29,7 @@ export function isConfigured(): boolean {
 export class MissingSupabaseConfig extends Error {
   constructor() {
     super(
-      'thewall needs a supabase project. copy .env.example to .env.local and fill in NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.',
+      'typd needs a supabase project. copy .env.example to .env.local and fill in NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.',
     )
     this.name = 'MissingSupabaseConfig'
   }

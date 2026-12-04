@@ -17,7 +17,7 @@ import type { Line } from '@/lib/shell/types'
  * hero.
  */
 
-export const WORDMARK = 'thewall.social'
+export const WORDMARK = 'typd'
 
 /**
  * What it is, in the words somebody would use to describe it to a friend.
@@ -144,7 +144,7 @@ export const CARD_ALT = `The share card for the ${CARD_ROOM} room: a terminal wi
  * screenshot. Here, at the end, with nothing asserted about it.
  */
 export const POSTER_ALT =
-  'thewall.social, illustrated: a terminal window listing rooms and the commands look, go, who and theme, beside the words "social network, but in command prompt".'
+  'typd, illustrated: a terminal window listing rooms and the commands look, go, who and theme, beside the words "social network, but in command prompt".'
 
 export const CTA_PRIMARY = 'open the prompt'
 export const CTA_SECONDARY = 'read the rundown'

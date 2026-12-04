@@ -6,9 +6,9 @@ import { CONTACT } from '@/lib/legal/documents'
 import { START } from '@/lib/shell/types'
 
 export const metadata: Metadata = {
-  title: 'about — thewall.social',
+  title: 'about — typd',
   description:
-    'What thewall.social is, why the whole interface is a command prompt, and how to use it.',
+    'What typd is, why the whole interface is a command prompt, and how to use it.',
 }
 
 /**
@@ -36,7 +36,7 @@ export default function Page() {
 
   return (
     <main className="document">
-      <h1>thewall</h1>
+      <h1>typd</h1>
       <p className="document-meta">a social site that is entirely a command prompt</p>
 
       {ABOUT.map((section) => (

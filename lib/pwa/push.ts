@@ -118,7 +118,7 @@ const HOME_SCREEN: Line[] = [
  * has been refused, so this is the only useful thing left to say.
  */
 function howToAllow(): string {
-  if (isIOS()) return 'settings › notifications › thewall, and turn on allow notifications'
+  if (isIOS()) return 'settings › notifications › typd, and turn on allow notifications'
   if (typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent)) {
     return 'tap the icon left of the address, then permissions, and turn notifications on'
   }
@@ -128,7 +128,7 @@ function howToAllow(): string {
 /** The browser said no, or says no without asking. Not the person: they said y. */
 function blocked(): Line[] {
   return [
-    { text: 'your browser is blocking notifications for thewall.social, so it won’t ask.', tone: 'faint' },
+    { text: 'your browser is blocking notifications for typd.run, so it won’t ask.', tone: 'faint' },
     { text: `to allow them: ${howToAllow()}. then type notify push on.`, tone: 'faint' },
   ]
 }
@@ -247,7 +247,7 @@ export async function deviceLines(env: Env): Promise<Line[]> {
   if (where === 'home-screen') return [{ text: 'alerts: on an iphone, add this to your home screen first.', tone: 'faint' }]
   if (Notification.permission === 'denied') {
     return [
-      { text: 'alerts: blocked by this browser for thewall.social.', tone: 'faint' },
+      { text: 'alerts: blocked by this browser for typd.run.', tone: 'faint' },
       { text: `to allow them: ${howToAllow()}. then type notify push on.`, tone: 'faint' },
     ]
   }

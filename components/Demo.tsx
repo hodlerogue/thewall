@@ -401,7 +401,7 @@ export function Demo({ children }: { children?: React.ReactNode }) {
         <span className="demo-dot" />
         <span className="demo-dot" />
         <span className="demo-dot" />
-        <span className="demo-title">thewall.social</span>
+        <span className="demo-title">typd.run</span>
       </div>
 
       {/*

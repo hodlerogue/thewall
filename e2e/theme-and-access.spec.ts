@@ -168,7 +168,7 @@ test('somebody who has just arrived is told where to find out what this is', asy
 test('the rundown is a page, readable without typing anything', async ({ page }) => {
   await page.goto('/about')
 
-  await expect(page.locator('h1')).toHaveText('thewall')
+  await expect(page.locator('h1')).toHaveText('typd')
   await expect(page.locator('body')).toContainText('entire interface is a command prompt')
   await expect(page.locator('body')).toContainText('commons')
 
@@ -222,7 +222,7 @@ test('hints off quiets the instructions, and survives a reload', async ({ page }
   await page.reload()
   await expect(page.getByTestId('prompt-label')).toBeVisible()
   await expect(scrollback(page)).not.toContainText('type look to see what’s around you')
-  await expect(scrollback(page)).toContainText('thewall.social')
+  await expect(scrollback(page)).toContainText('typd')
 })
 
 test('and quiets nothing that was said, nor any error', async ({ page }) => {

@@ -25,7 +25,7 @@ import type { Location } from '@/lib/shell/types'
  */
 
 /** The site's own name, appended once so a tab and a result read the same. */
-const SITE = 'thewall.social'
+const SITE = 'typd'
 
 /**
  * How much of a body a description may borrow.

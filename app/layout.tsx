@@ -12,13 +12,13 @@ export const metadata: Metadata = {
    * gets baked into a production build is the one that matters and an unset
    * variable should not silently publish links to a machine under your desk.
    */
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://thewall.social'),
-  title: 'thewall.social',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://typd.run'),
+  title: 'typd',
   description: 'a place you navigate by typing.',
   openGraph: {
     type: 'website',
-    siteName: 'thewall.social',
-    title: 'thewall.social',
+    siteName: 'typd',
+    title: 'typd',
     description: 'a place you navigate by typing.',
   },
   // Without this the card is shown small and square, which throws away the

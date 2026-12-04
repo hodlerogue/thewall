@@ -15,7 +15,7 @@
  */
 
 export const CONTACT = 'hello@thewall.social'
-export const LAST_UPDATED = '1 December 2026'
+export const LAST_UPDATED = '4 December 2026'
 
 export interface Jurisdiction {
   /** e.g. "the State of California", "Ontario", "Ireland". */
@@ -98,21 +98,21 @@ export const PRIVACY: Document = {
   title: 'privacy',
   path: '/privacy',
   summary: [
-    `thewall is operated by ${OPERATOR.toLowerCase()}, ${OPERATOR_KIND.toLowerCase()} — that is the “we” here.`,
-    'reading thewall is anonymous. no account, no cookie, no analytics, no trackers.',
+    `typd is operated by ${OPERATOR.toLowerCase()}, ${OPERATOR_KIND.toLowerCase()} — that is the “we” here.`,
+    'reading typd is anonymous. no account, no cookie, no analytics, no trackers.',
     'if you make an account we keep the name you chose, your email address, and what you post.',
     'if you make a room, we record that you made it. nobody else can see that.',
     'your email is never shown to anyone and never sold. it is used to send you a sign-in link, and one reply summary a day — at most, only on days somebody answered you, and only until you type notify off. updates from the team only if you said yes — news off, or the link in any of them, stops those.',
     'what you post is public — that is the point of posting.',
     'you can have all of it deleted by writing to ' + CONTACT + '.',
     '',
-    'the whole policy is at thewall.social/privacy.',
+    'the whole policy is at typd.run/privacy.',
   ],
   sections: [
     {
       heading: 'Who is responsible',
       body: [
-        `thewall.social is operated by ${OPERATOR}, ${OPERATOR_KIND} ("we", "us"). It is run day to day by one person. For anything in this policy — access, deletion, correction, or a complaint — write to ${CONTACT} and you will get a human.`,
+        `typd is operated by ${OPERATOR}, ${OPERATOR_KIND} ("we", "us"). It is run day to day by one person. For anything in this policy — access, deletion, correction, or a complaint — write to ${CONTACT} and you will get a human.`,
         `If you are in the UK or EU, ${OPERATOR} is the "controller" for the purposes of the UK GDPR and the EU GDPR. There is no Data Protection Officer, because the scale does not require one.`,
       ],
     },
@@ -127,7 +127,7 @@ export const PRIVACY: Document = {
     {
       heading: 'What we hold if you make an account',
       body: [
-        'Your name. Public — it appears on everything you post, and at thewall.social/~yourname.',
+        'Your name. Public — it appears on everything you post, and at typd.run/~yourname.',
         'Your email address. Never public, never shown to other users, never sold, and never used for marketing — with one exception, the occasional update from the team, sent only if you said yes to it. It is used to send you a sign-in link, because there are no passwords here — and one summary a day of replies waiting for you, which is on from the moment you have an account and off the moment you type notify off.',
       'Whether you get that daily summary, and when the last one was sent. Not public, and held apart from the rest of your account so that neither the setting nor the unsubscribe link that goes with it is readable by anybody but the server. It is on from the moment you have an account and off the moment you type notify off. Nothing is sent to an address until somebody has followed a key that arrived in it, no summary is ever sent on a day when nobody answered you, and every one of them carries a link that stops it without signing in.',
         'If you allow alerts on a device: the address your browser gives us to reach that device, the two keys that encrypt what is sent to it, when you turned them on and when you last used it — up to five devices. And, for a day, which threads you were alerted about and when, so a burst of replies is one alert. Not public, and readable by nobody but the server.',
@@ -224,13 +224,13 @@ export const TERMS: Document = {
       ? []
       : ['', 'heads up: the governing law clause isn’t filled in yet.']),
     '',
-    'the whole thing is at thewall.social/terms.',
+    'the whole thing is at typd.run/terms.',
   ],
   sections: [
     {
       heading: 'What this is',
       body: [
-        `thewall.social is operated by ${OPERATOR}, ${OPERATOR_KIND} ("we", "us"). These terms are an agreement between you and ${OPERATOR}.`,
+        `typd is operated by ${OPERATOR}, ${OPERATOR_KIND} ("we", "us"). These terms are an agreement between you and ${OPERATOR}.`,
         'It is a small social site run by one person as a side project. It is free, it makes no money, and it comes with no promises about uptime, backups or how long it will exist.',
         'Reading does not require agreeing to anything. There is no account, nothing is stored about you, and you can close the tab having left nothing behind. These terms are about having an account.',
       ],

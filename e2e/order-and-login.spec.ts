@@ -360,7 +360,7 @@ test.describe('the unsubscribe link in the email', () => {
     await page.goto('/unsubscribe?t=00000000-0000-4000-8000-000000000000')
     // Fixtures have no database, so the honest answer is "that link doesn't
     // match anything" — and it is still a page rather than a crash.
-    await expect(page.locator('main')).toContainText('thewall.social')
+    await expect(page.locator('main')).toContainText('typd')
   })
 
   test('says how to stop it without this page, in case this page is the thing broken', async ({

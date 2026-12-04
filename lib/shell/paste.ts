@@ -1,5 +1,5 @@
 /**
- * thewall is typed, not pasted.
+ * typd is typed, not pasted.
  *
  * Pasting a paragraph written somewhere else — by an assistant, most often — is
  * the one way a prompt stops being a conversation between people. So a paste
@@ -20,7 +20,7 @@
 
 export const PASTE_LIMIT = 40
 
-export const PASTE_NOTICE = 'thewall is typed, not pasted. links and short bits still paste.'
+export const PASTE_NOTICE = 'typd is typed, not pasted. links and short bits still paste.'
 
 const LINK = /^(https?:\/\/|www\.)\S+$/i
 const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

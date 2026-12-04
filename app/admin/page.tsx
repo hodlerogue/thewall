@@ -9,7 +9,7 @@ import { AdminDashboard } from '@/components/AdminDashboard'
  * `public.admins` themselves), but there is no reason for it to be found.
  */
 export const metadata: Metadata = {
-  title: 'admin · thewall',
+  title: 'admin · typd',
   robots: { index: false, follow: false },
 }
 

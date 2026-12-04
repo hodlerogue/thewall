@@ -195,7 +195,7 @@ describe('notify, for alerts', () => {
     const { run } = site()
     await run('notify', MUSIC)
     const out = text((await run('notify push on', MUSIC)).lines)
-    expect(out).toContain('your browser is blocking notifications for thewall.social, so it won’t ask.')
+    expect(out).toContain('your browser is blocking notifications for typd.run, so it won’t ask.')
     expect(out).not.toContain('asks again')
     // Already refused, so the browser is not asked at all.
     expect(requestPermission).not.toHaveBeenCalled()
@@ -262,7 +262,7 @@ describe('y, when the browser will not give alerts', () => {
   it('the browser refusing is not the person saying no', async () => {
     browser({ ua: DESKTOP })
     const out = await offered('denied')
-    expect(out).toContain('your browser is blocking notifications for thewall.social, so it won’t ask.')
+    expect(out).toContain('your browser is blocking notifications for typd.run, so it won’t ask.')
     expect(out).toContain('click the icon left of the address and set notifications to allow. then type notify push on.')
     expect(out).not.toMatch(/no alerts, then|asks again/)
   })
@@ -281,7 +281,7 @@ describe('y, when the browser will not give alerts', () => {
 
   it('and on an iphone home screen app', async () => {
     browser({ ua: IPHONE, standalone: true })
-    expect(await offered('denied')).toContain('settings › notifications › thewall, and turn on allow notifications')
+    expect(await offered('denied')).toContain('settings › notifications › typd, and turn on allow notifications')
   })
 
   it('n is still just no', async () => {
@@ -314,7 +314,7 @@ describe('notify, when this browser blocks alerts', () => {
   it('says blocked, and where to allow them', async () => {
     browser({ ua: DESKTOP, permission: 'denied' })
     const out = text((await site().run('notify', MUSIC)).lines)
-    expect(out).toContain('alerts: blocked by this browser for thewall.social.')
+    expect(out).toContain('alerts: blocked by this browser for typd.run.')
     expect(out).toContain('to allow them: click the icon left of the address and set notifications to allow. then type notify push on.')
     expect(out).not.toContain('notify push on asks')
   })

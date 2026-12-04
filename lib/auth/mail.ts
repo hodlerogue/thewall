@@ -82,15 +82,29 @@ function body(link: string, code: string | null): string {
  *
  *   Writing `null` explicitly is still allowed. Forgetting is not.
  */
+/**
+ * Who mail is from. `MAIL_FROM` wins whenever it is set, which is how a deploy
+ * keeps sending from an address its provider has already verified.
+ *
+ * The default is the new domain, and it only works once typd.run is verified
+ * at Resend: before that, a deploy with no `MAIL_FROM` has its sign-in keys
+ * refused by the provider. So set `MAIL_FROM` until the domain is verified.
+ */
+export const DEFAULT_MAIL_FROM = 'typd <key@typd.run>'
+
+export function mailFrom(): string {
+  return process.env.MAIL_FROM?.trim() || DEFAULT_MAIL_FROM
+}
+
 export async function sendMagicLink(
   to: string,
   link: string,
   code: string | null,
 ): Promise<SendResult> {
   const key = process.env.RESEND_API_KEY
-  const from = process.env.MAIL_FROM
+  const from = mailFrom()
 
-  if (!key || !from) {
+  if (!key) {
     // Not an error. It is how this runs locally, and the link still works.
     console.log(`\n  magic link for ${to}:\n  ${link}\n${code ? `  code: ${code}\n` : ''}`)
     return {
@@ -127,7 +141,7 @@ export async function sendMagicLink(
          * the code exists is that somebody is on a phone, which is exactly when
          * the lock screen is in play.
          */
-        subject: 'your key to thewall',
+        subject: 'your key to typd',
         text: body(link, code),
       }),
     })

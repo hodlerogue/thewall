@@ -43,7 +43,7 @@ export function whoAnswered(authors: readonly string[]): string {
 export function alertFor(what: Announced): Alert {
   const where = `${what.room}/${what.postNo}`
   return {
-    title: 'thewall',
+    title: 'typd',
     body: what.authors?.length
       ? `${whoAnswered(what.authors)} ${what.onYourReply ? 'answered your reply' : 'replied'} in ${where}`
       : // A database without 20261201000000 does not say who.

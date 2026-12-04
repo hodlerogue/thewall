@@ -176,9 +176,9 @@ it is two `update`s and safe to re-run.
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project>.supabase.co` | |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the anon key | public by design; RLS decides what it reads |
 | `SUPABASE_SERVICE_ROLE_KEY` | the service_role key | **server only** — bypasses every policy |
-| `NEXT_PUBLIC_SITE_URL` | `https://thewall.social` | where the magic link comes back to |
+| `NEXT_PUBLIC_SITE_URL` | `https://typd.run` | where the magic link comes back to |
 | `RESEND_API_KEY` | from Resend | leave blank and keys go to the server log instead |
-| `MAIL_FROM` | `thewall <key@thewall.social>` | must be a verified domain at Resend |
+| `MAIL_FROM` | `typd <key@typd.run>` | must be a verified domain at Resend. Unset, it defaults to this — so keep it on an already-verified address until typd.run is |
 | `DIGEST_SECRET` | a long random string | leave it unset and the daily email route is **off**, not open |
 | `VAPID_PRIVATE_KEY` | the private half of the alert keys | **server only**. Unset, alerts are off and never offered |
 | `VAPID_SUBJECT` | optional, `mailto:you@...` | who push services can contact; defaults to the contact address |
@@ -226,7 +226,7 @@ Phoenix). Netlify runs scheduled functions on the production deploy only. To
 run it by hand:
 
 ```
-curl -fsS -X POST https://thewall.social/api/digest \
+curl -fsS -X POST https://typd.run/api/digest \
   -H "authorization: Bearer $DIGEST_SECRET"
 ```
 
@@ -259,13 +259,13 @@ Three things, in this order, and alerts stay off until all three are done.
    production:
 
 ```
-update public.push_settings set kick_url = 'https://thewall.social/api/push/kick';
+update public.push_settings set kick_url = 'https://typd.run/api/push/kick';
 ```
 
 `netlify/functions/push-sweep.mts` calls the same route every hour as a
 backstop, since `pg_net` does not retry.
 
-**Worked when:** `curl -s https://thewall.social/api/push/status` answers
+**Worked when:** `curl -s https://typd.run/api/push/status` answers
 `{"ready":true}`, a verified account is asked "want an alert…" after saying
 something in a room, and a reply from a second account shows an alert within a
 few seconds. On an iPhone that needs iOS 16.4 or later and the site on the home
@@ -288,14 +288,87 @@ updates off and nothing else.
 
 ---
 
+## 2d. Moving from thewall.social to typd.run
+
+thewall is now **typd**, at **typd.run**. Everything a person sees says typd;
+what browsers and the database already hold under the old name — storage keys,
+the notification tag, `THEWALL`-style env names, the repo — is unchanged on
+purpose. The code is ready; these are the steps, in this order. None of them is
+done by the code.
+
+1. **Artwork.** `assets/thewallopengraph.png` (and the two cuts made from it,
+   `public/thewallopengraph.png` and `app/opengraph-image.png`) have
+   "thewall.social" painted in. Export new artwork to the same path and run
+   `node scripts/cut-artwork.mjs`. Until then the landing poster and the
+   front-door share card still show the old name.
+2. **Resend:** add and verify `typd.run` (SPF, DKIM, return-path). Only then set
+   `MAIL_FROM=typd <key@typd.run>`. Until then leave `MAIL_FROM` on the address
+   that already works — unset, it defaults to `typd <key@typd.run>`, and keys
+   would be refused.
+3. **Netlify** (site `046e9952-6b16-4b18-af62-99c753c56b8a`): add `typd.run` as a
+   custom domain and make it **primary**; keep `thewall.social` and
+   `www.thewall.social` as domain aliases. Set `NEXT_PUBLIC_SITE_URL=https://typd.run`
+   and redeploy (it is baked in at build). `URL` follows the primary domain by
+   itself, which is what the scheduled functions read.
+4. **DNS at the registrar:** point `typd.run` at Netlify (Netlify DNS
+   nameservers, or the A/ALIAS and CNAME records it gives you). When changing
+   anything for `thewall.social`, **keep its MX records and its Resend records**
+   — `hello@thewall.social` is still the contact address and the sender until
+   step 2 is done.
+5. **Supabase → Authentication → URL Configuration:** Site URL
+   `https://typd.run`; add `https://typd.run/auth/callback` to Redirect URLs.
+   Keys are verified by this site's own `/auth/callback` (`verifyOtp` with the
+   token from the link), so the allow-list is not on the critical path, but the
+   two should agree.
+6. **Alerts:** `update public.push_settings set kick_url = 'https://typd.run/api/push/kick';`
+   The old address answers with a redirect and `pg_net` does not follow one, so
+   until this is changed only the hourly backstop sends alerts.
+
+**What carries over, and what does not.**
+
+- **Links already sent** — sign-in keys, unsubscribe links, shared addresses —
+  redirect with their path and query, so they work. A mail client's one-click
+  unsubscribe POST to an old address may not follow a redirect; the link itself
+  does.
+- **Being signed in does not.** Sessions are cookies, and cookies belong to a
+  domain: everybody is signed out on typd.run and needs `login` and their name.
+- **Theme and hints do not** either — they are in the browser's storage for the
+  old domain, which typd.run cannot read. The keys keep their names so nothing
+  is lost for anybody still on the old one.
+- **Alerts keep arriving** on devices that turned them on at thewall.social: a
+  push subscription is addressed to the push service, not to this site, and the
+  old domain's worker still shows it. Tapping one opens the old address, which
+  redirects. But typd.run cannot see that subscription, so `notify` there says
+  alerts are off, and saying yes again gives that browser a second one —
+  **duplicate alerts on that device** until the old one is pruned.
+- **Home-screen apps installed from thewall.social** open the old address,
+  which redirects off-origin into an in-app browser view, signed out. Remove the
+  old icon and add typd.run again.
+- **After about a month,** prune the old subscriptions: they are the ones never
+  opened on typd.run, since opening the site marks a device used.
+
+  ```
+  delete from public.push_subscriptions where last_used_at < '<the day typd.run went live>';
+  ```
+
+**What to tell people** (a commons post): thewall is now typd, at typd.run; old
+links still work; you will need to `login` again there; if you added it to your
+home screen, remove the old icon and add typd.run; if you had alerts on, open
+typd.run and type `notify push on` — and expect a doubled alert or two until
+the old ones are cleared out.
+
+---
+
 ## 3. The domain
 
-Point `thewall.social` at Netlify (**Domain management → Add a domain**), and
-let it issue the certificate. Until this is done, `NEXT_PUBLIC_SITE_URL` should
+Point `typd.run` at Netlify (**Domain management → Add a domain**), make it the
+primary domain, and let it issue the certificate. `thewall.social` and
+`www.thewall.social` stay on the site as domain aliases so the redirects in
+`netlify.toml` can answer for them — see 2d. Until this is done, `NEXT_PUBLIC_SITE_URL` should
 stay as the `.netlify.app` origin — a magic link pointing at a domain that does
 not resolve yet is worse than one pointing at an ugly URL.
 
-**Worked when:** `https://thewall.social` loads over HTTPS with no warning.
+**Worked when:** `https://typd.run` loads over HTTPS with no warning, and `https://thewall.social/music?x=1` lands on `https://typd.run/music?x=1`.
 
 ---
 
@@ -303,8 +376,10 @@ not resolve yet is worse than one pointing at an ugly URL.
 
 **Authentication → URL Configuration.**
 
-- **Site URL:** `https://thewall.social`
-- **Redirect URLs:** add `https://thewall.social/auth/callback`
+- **Site URL:** `https://typd.run`
+- **Redirect URLs:** add `https://typd.run/auth/callback` (and `https://typd.run/**`
+  if you prefer a pattern). Leave the `thewall.social` entries until the move
+  has settled; removing them buys nothing.
 
 Without this the magic link is refused when it arrives, which reads to the
 person clicking it as the link being broken.
@@ -315,7 +390,7 @@ person clicking it as the link being broken.
 
 ## 5. Email
 
-Resend needs `thewall.social` verified before it will send from it: **Domains →
+Resend needs `typd.run` verified before it will send from it: **Domains →
 Add domain**, then add the DNS records it gives you (SPF, DKIM, and it will ask
 for a return-path record too).
 
@@ -324,7 +399,7 @@ the app handles this without breaking (`resend` in the prompt says the address
 did not take the mail), but nobody can verify an account, which means everybody
 is stuck after one post.
 
-Also set up `hello@thewall.social` to actually receive mail. Both published
+Also keep `hello@thewall.social` receiving mail — it is still `CONTACT` (see 2d). Both published
 documents name it as the way to make an access, correction or deletion request,
 and an address in a privacy policy that bounces is worse than no address.
 
@@ -445,8 +520,8 @@ apart from each other:
 
 ```
   build            7bf4c9a on main          ← is the fix even deployed?
-  here             https://thewall.social
-  site url         https://thewall.social   ← a mismatch breaks the magic link
+  here             https://typd.run
+  site url         https://typd.run   ← a mismatch breaks the magic link
   session          signed in
   name             jameson
 ! verified         no — the key was never recorded

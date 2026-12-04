@@ -196,7 +196,7 @@ test('and a title and description of their own', async ({ page }) => {
   const room = await asRead(page, '/music')
   const post = await asRead(page, '/music/12')
 
-  expect(room.title).toBe('music — thewall.social')
+  expect(room.title).toBe('music — typd')
   expect(post.title).not.toBe(room.title)
   expect(room.description).not.toBe(post.description)
   for (const page_ of [room, post]) {
@@ -226,8 +226,8 @@ test('and there is a way to walk from one to the next', async ({ page }) => {
 test('the sitemap names the rooms, and leaves out the one that keeps nothing', async ({ page }) => {
   const xml = await (await page.request.get('/sitemap.xml')).text()
 
-  expect(xml).toContain('<loc>https://thewall.social/music</loc>')
-  expect(xml).toContain('<loc>https://thewall.social/about</loc>')
+  expect(xml).toContain('<loc>https://typd.run/music</loc>')
+  expect(xml).toContain('<loc>https://typd.run/about</loc>')
   // commons is gone in 24 hours and a crawl comes back in days, so every visit
   // would find a different room and none of it the room that was indexed.
   expect(xml, 'commons is being offered for indexing').not.toContain('/commons')
@@ -236,7 +236,7 @@ test('the sitemap names the rooms, and leaves out the one that keeps nothing', a
 test('robots allows the site and points at the sitemap', async ({ page }) => {
   const robots = await (await page.request.get('/robots.txt')).text()
 
-  expect(robots).toContain('Sitemap: https://thewall.social/sitemap.xml')
+  expect(robots).toContain('Sitemap: https://typd.run/sitemap.xml')
   expect(robots).toContain('Allow: /')
   // The one path that must never be crawled: following a key spends it.
   expect(robots).toContain('Disallow: /auth/')

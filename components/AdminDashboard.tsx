@@ -94,7 +94,7 @@ export function AdminDashboard({ demo }: { demo: boolean }) {
 
   return (
     <main className="admin">
-      <h1>thewall · admin</h1>
+      <h1>typd · admin</h1>
       <p className="admin-back">
         <Link href="/commons">← back to the prompt</Link>
       </p>
