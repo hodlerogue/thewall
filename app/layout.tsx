@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { canonicalOrigin } from '@/lib/seo/site'
 import { DEFAULT_THEME, themeCss } from '@/lib/shell/themes'
 import './globals.css'
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
    * gets baked into a production build is the one that matters and an unset
    * variable should not silently publish links to a machine under your desk.
    */
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://typd.run'),
+  metadataBase: new URL(canonicalOrigin()),
   title: 'typd',
   description: 'a place you navigate by typing.',
   openGraph: {

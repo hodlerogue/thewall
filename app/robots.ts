@@ -1,3 +1,4 @@
+import { canonicalOrigin } from '@/lib/seo/site'
 import type { MetadataRoute } from 'next'
 
 /**
@@ -16,7 +17,7 @@ import type { MetadataRoute } from 'next'
  * than here, where naming it would publish the shape of the URL.
  */
 export default function robots(): MetadataRoute.Robots {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://typd.run'
+  const site = canonicalOrigin()
 
   return {
     rules: {

@@ -39,7 +39,7 @@ export interface SendResult {
  * because it is the only thing that works if somebody has closed the tab.
  */
 function body(link: string, code: string | null): string {
-  const lines = ['this signs you in, and keeps your name yours.', '']
+  const lines = ['this signs you in to typd, and keeps your name yours.', '']
 
   if (code) {
     lines.push(
@@ -64,8 +64,30 @@ function body(link: string, code: string | null): string {
     '',
     'if you did not ask for this, ignore it — nothing was created in',
     'your name that you did not create yourself.',
+    ...signature(new URL(link).host),
   )
   return lines.join('\n')
+}
+
+/**
+ * The foot of every email: the name, the address it came from, who runs it,
+ * and how to reach a person.
+ *
+ * The host is the one the email's own links use, never a constant, so an
+ * email can never name one domain and link to another — before the move it
+ * says whatever production is still served from, after it typd.run.
+ *
+ * The contact address is not printed. It is still hello@thewall.social until
+ * typd.run receives mail, and showing the old name under a typd email reads as
+ * a mistake; `reply_to` carries it, so "reply to this" reaches the same inbox.
+ */
+export function signature(host: string): string[] {
+  return ['', '—', `typd · ${host}`, 'run by promethean ventures llc. reply to this to reach a person.']
+}
+
+/** The key email, as it is sent. Exported so it can be previewed. */
+export function keyEmail(link: string, code: string | null): { subject: string; text: string } {
+  return { subject: 'your key to typd', text: body(link, code) }
 }
 
 /**
@@ -141,8 +163,7 @@ export async function sendMagicLink(
          * the code exists is that somebody is on a phone, which is exactly when
          * the lock screen is in play.
          */
-        subject: 'your key to typd',
-        text: body(link, code),
+        ...keyEmail(link, code),
       }),
     })
 

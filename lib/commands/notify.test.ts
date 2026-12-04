@@ -195,7 +195,8 @@ describe('what the email itself says', () => {
      * place it is about. It carries a number and an address, and no content.
      */
     expect(body).not.toMatch(/wrote|said:|"/)
-    expect(body.split('\n').length).toBeLessThan(12)
+    // The message, above the sign-off every email carries.
+    expect(body.split('\n—\n')[0].split('\n').length).toBeLessThan(12)
   })
 
   it('carries the way out, in the body', () => {

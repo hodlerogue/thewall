@@ -26,3 +26,15 @@ export const MARK_CHEVRON = 'M8 11 L13 16 L8 21'
 
 /** The block cursor waiting after it. */
 export const MARK_BLOCK = 'x="17" y="12.5" width="7" height="7.5" rx="1"'
+
+/** An underscore cursor: `>_` rather than `>■`. */
+export const MARK_UNDERSCORE = 'x="16" y="19" width="9" height="2.5" rx="1"'
+
+/**
+ * The cursor the link-preview cards draw, and only they.
+ *
+ * A placeholder while a new icon is chosen: the favicon, the apple icon and
+ * the manifest icons keep `MARK_BLOCK` until then. Swapping the cards to the
+ * final pick is this one line.
+ */
+export const CARD_CURSOR = MARK_UNDERSCORE

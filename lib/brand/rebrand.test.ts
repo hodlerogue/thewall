@@ -44,10 +44,33 @@ describe('the old domain', () => {
 })
 
 describe('the new domain is the default everywhere one is needed', () => {
-  it('in canonical URLs, the sitemap and robots', () => {
-    expect(read('app/layout.tsx')).toContain("process.env.NEXT_PUBLIC_SITE_URL ?? 'https://typd.run'")
-    expect(read('app/sitemap.ts')).toContain("process.env.NEXT_PUBLIC_SITE_URL ?? 'https://typd.run'")
-    expect(read('app/robots.ts')).toContain("process.env.NEXT_PUBLIC_SITE_URL ?? 'https://typd.run'")
+  it('comes from one helper: NEXT_PUBLIC_SITE_URL, else typd.run', async () => {
+    const { canonicalHost, canonicalOrigin } = await import('@/lib/seo/site')
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', '')
+    expect(canonicalOrigin()).toBe('https://typd.run')
+    expect(canonicalHost()).toBe('typd.run')
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://staging.example.org/some/path')
+    expect(canonicalOrigin()).toBe('https://staging.example.org')
+    expect(canonicalHost()).toBe('staging.example.org')
+  })
+
+  it('in canonical URLs, the sitemap, robots and the preview cards, never written out', () => {
+    expect(read('app/layout.tsx')).toContain('metadataBase: new URL(canonicalOrigin())')
+    expect(read('app/sitemap.ts')).toContain('const site = canonicalOrigin()')
+    expect(read('app/robots.ts')).toContain('const site = canonicalOrigin()')
+    const card = read('lib/brand/og.tsx').replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(card).toContain('{canonicalHost()}')
+    expect(card).not.toMatch(/typd\.run|thewall\.social/)
+  })
+
+  it('draws the preview card’s cursor from the one placeholder constant, leaving the icons alone', async () => {
+    const mark = await import('@/lib/brand/mark')
+    expect(mark.CARD_CURSOR).toBe(mark.MARK_UNDERSCORE)
+    expect(read('lib/brand/og.tsx')).toContain('<rect ${CARD_CURSOR}')
+    for (const icon of ['app/apple-icon.tsx', 'lib/brand/pngIcon.tsx']) {
+      expect(read(icon), icon).toContain('MARK_BLOCK')
+      expect(read(icon), icon).not.toContain('CARD_CURSOR')
+    }
   })
 
   it('in what a phone keeps on its home screen', async () => {
@@ -71,6 +94,22 @@ describe('mail', () => {
     expect(read('lib/auth/mail.ts')).toContain("subject: 'your key to typd'")
     const { digestText } = await import('@/lib/auth/digest')
     expect(digestText({ name: 'r', email: 'r@x.org', unread: 2, token: 't' }, 'https://typd.run')).toContain('on typd.')
+  })
+
+  it('signs every email as typd, at the host its own links use', async () => {
+    const { keyEmail } = await import('@/lib/auth/mail')
+    const { digestText } = await import('@/lib/auth/digest')
+    const key = keyEmail('https://typd.run/auth/callback?token_hash=x&type=magiclink', 'abc123').text
+    const digest = digestText({ name: 'r', email: 'r@x.org', unread: 1, token: 't' }, 'https://typd.run')
+    for (const text of [key, digest]) {
+      expect(text).toContain('typd · typd.run')
+      expect(text).toContain('run by promethean ventures llc. reply to this to reach a person.')
+      // The old contact address is carried by reply-to, never printed.
+      expect(text).not.toContain('thewall')
+    }
+    expect(key.split('\n')[0]).toBe('this signs you in to typd, and keeps your name yours.')
+    // Before the move, the sign-off names the domain the links really use.
+    expect(keyEmail('https://thewall.social/auth/callback?token_hash=x', null).text).toContain('typd · thewall.social')
   })
 
   it('keeps the contact address that already receives mail', async () => {

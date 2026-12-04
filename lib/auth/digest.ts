@@ -1,5 +1,5 @@
 import { CONTACT } from '@/lib/legal/documents'
-import { mailFrom } from '@/lib/auth/mail'
+import { mailFrom, signature } from '@/lib/auth/mail'
 
 /**
  * The one email this site sends that nobody asked for in the moment.
@@ -28,6 +28,7 @@ export function digestText(digest: Digest, siteUrl: string): string {
     'notify off at the prompt.',
     '',
     unsubscribeUrl(siteUrl, digest.token),
+    ...signature(new URL(siteUrl).host),
   ].join('\n')
 }
 

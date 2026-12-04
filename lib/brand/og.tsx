@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
-import { MARK_BLOCK, MARK_CHEVRON, MARK_GROUND, MARK_INK } from '@/lib/brand/mark'
+import { CARD_CURSOR, MARK_CHEVRON, MARK_GROUND, MARK_INK } from '@/lib/brand/mark'
+import { canonicalHost } from '@/lib/seo/site'
 import { THEMES } from '@/lib/shell/themes'
 import type { Line, Tone } from '@/lib/shell/types'
 
@@ -40,7 +41,7 @@ const STEP = 26
 const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="6" fill="${MARK_GROUND}"/>
   <path d="${MARK_CHEVRON}" fill="none" stroke="${MARK_INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect ${MARK_BLOCK} fill="${MARK_INK}"/>
+  <rect ${CARD_CURSOR} fill="${MARK_INK}"/>
 </svg>`
 
 /**
@@ -94,7 +95,8 @@ export async function ogCard({
             alt=""
           />
           <div style={{ display: 'flex', marginLeft: 22, color: WARM['--accent'], fontSize: 40 }}>
-            typd.run{path}
+            {canonicalHost()}
+            {path}
           </div>
         </div>
 
