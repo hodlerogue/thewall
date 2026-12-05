@@ -57,6 +57,22 @@ test('shows the working prompt before it offers a way out', async ({ page }) => 
   expect(frame!.y).toBeLessThan(fold * 0.45)
 })
 
+test('says, under the last way in, that install is how you get alerts', async ({ page }) => {
+  await page.goto('/hello')
+  const note = page.locator('.landing-install')
+  await expect(note).toContainText('Type install at the prompt')
+  await expect(note).toContainText('On an iPhone, that’s the only way to get them.')
+  // After the last "open the prompt", and nowhere near the hero.
+  const buttons = page.getByRole('link', { name: /open the prompt/ })
+  const last = (await buttons.last().boundingBox())!
+  const box = (await note.boundingBox())!
+  // With room to breathe: the button row has no margin of its own below it.
+  expect(box.y - (last.y + last.height)).toBeGreaterThanOrEqual(12)
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})
+
 test('has one h1, and it is the pitch', async ({ page }) => {
   await page.goto('/hello')
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)

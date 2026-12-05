@@ -1020,6 +1020,16 @@ html:not([data-js]) .boot-frame {
   margin: 0 0 28px;
 }
 
+/* What install is for, under the last way in: small, like the demo's
+   footnote, so it is a note for later rather than a second call to action. */
+.landing-install {
+  margin: 18px 0 18px;
+  max-width: var(--prose);
+  color: var(--fg-dim);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .landing-footer {
   margin: 0;
   color: var(--fg-faint);

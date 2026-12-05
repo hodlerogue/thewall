@@ -15,6 +15,7 @@ import {
   DEMO_FOOTNOTE,
   DESCRIPTION,
   HEADLINE,
+  INSTALL_NOTE,
   POSTER_ALT,
   PROOFS,
   STATEMENT,
@@ -228,6 +229,7 @@ export default async function Page() {
               {CTA_PRIMARY} →
             </Link>
           </p>
+          <p className="landing-install">{INSTALL_NOTE}</p>
           <p className="landing-footer">
             <Link href="/about">about</Link> · <Link href="/lobby">the rooms</Link> ·{' '}
             <Link href="/terms">terms</Link> · <Link href="/privacy">privacy</Link>

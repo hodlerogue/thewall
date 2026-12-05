@@ -18,6 +18,7 @@ import {
   DEMO_TURNS,
   DESCRIPTION,
   HEADLINE,
+  INSTALL_NOTE,
   POSTER_ALT,
   PROOFS,
   STATEMENT,
@@ -45,6 +46,7 @@ const prose = [
   CARD_BODY,
   CARD_ALT,
   DEMO_FOOTNOTE,
+  INSTALL_NOTE,
   ...PROOFS.flatMap((proof) => [proof.heading, proof.body]),
 ].join(' ')
 
@@ -109,6 +111,16 @@ describe('the landing copy', () => {
       expect(proof.sample.length, proof.heading).toBeGreaterThan(2)
       expect(proof.sample.some((line) => line.tone === 'echo'), proof.heading).toBe(true)
     }
+  })
+
+  it('says install is where alerts come from, not just an icon', () => {
+    expect(INSTALL_NOTE).toMatch(/\binstall\b/)
+    expect(INSTALL_NOTE).toContain('home screen')
+    expect(INSTALL_NOTE).toMatch(/alerts/)
+    // On an iphone it is the only way, which is what notify already says.
+    expect(INSTALL_NOTE).toMatch(/iPhone, that’s the only way/)
+    // Never what an alert says: that is the policy's line, not this page's.
+    expect(INSTALL_NOTE).not.toMatch(/what they said|the reply itself/)
   })
 
   it('says out loud that the demo keeps nothing', () => {
