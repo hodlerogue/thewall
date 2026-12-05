@@ -1937,7 +1937,7 @@ export const COMMANDS: readonly Command[] = [
     contexts: ALL,
     gloss: () => 'keep this on your home screen, with push notifications',
     detail: () =>
-      'adds typd to your home screen, where it opens full screen and can send you push notifications when somebody answers. on an iphone that is the only way to get them: open it from there, sign in with login, then type notify push on. iphone’s browser will not let a page add itself, so it tells you which two taps to make instead.',
+      'adds typd to your home screen, where it opens full screen. push notifications: on android and computers they work in the browser too — type notify push on. on an iphone they need the home screen: add it, open it from there, sign in with login, then type notify push on. iphone’s browser will not let a page add itself, so it tells you which two taps to make instead.',
     insert: () => 'install',
     wrongContext: () => '',
     async run() {

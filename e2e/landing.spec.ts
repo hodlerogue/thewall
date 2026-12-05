@@ -61,7 +61,8 @@ test('says, under the last way in, that install is how you get push notification
   await page.goto('/hello')
   const note = page.locator('.landing-install')
   await expect(note).toContainText('Type install at the prompt')
-  await expect(note).toContainText('On an iPhone, that’s the only way to get them.')
+  await expect(note).toContainText('Push notifications work in the browser on Android and computers — type notify push on.')
+  await expect(note).toContainText('On an iPhone, add typd to the home screen first, open it from there, sign in with login, then type notify push on.')
   // After the last "open the prompt", and nowhere near the hero.
   const buttons = page.getByRole('link', { name: /open the prompt/ })
   const last = (await buttons.last().boundingBox())!

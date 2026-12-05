@@ -153,12 +153,12 @@ export const CTA_SECONDARY = 'read the rundown'
 export const CLOSING = 'There is a prompt waiting, and people behind it.'
 
 /**
- * Under the last way in: that `install` is more than an icon. The home-screen
- * app is where push notifications can come from, and on an iphone the only
- * place they can.
+ * Under the last way in: that `install` is more than an icon. On Android and
+ * computers push notifications work in the browser too; on an iPhone they need
+ * the home-screen app, so that is said plainly rather than as "the only way".
  */
 export const INSTALL_NOTE =
-  'Type install at the prompt to keep typd on your home screen, with push notifications when somebody answers you. On an iPhone, that’s the only way to get them.'
+  'Type install at the prompt to keep typd on your home screen. Push notifications work in the browser on Android and computers — type notify push on. On an iPhone, add typd to the home screen first, open it from there, sign in with login, then type notify push on.'
 
 /** Under the demo, once it has played itself out. */
 export const DEMO_INVITATION = 'your turn — tap a command, then press enter'
