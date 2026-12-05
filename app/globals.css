@@ -587,6 +587,31 @@ html:not([data-js]) .boot-frame {
   margin: 0;
 }
 
+/*
+ * The wordmark — the second place this site departs from a single type size.
+ *
+ * `>_ typd` at the top of a page that is about the site itself: /about, and the
+ * unsubscribe page somebody reaches from an email. At 15px the four letters of
+ * "typd" all but vanished, where "thewall" had been eight. So the name is set
+ * large, in the accent, with the soft glow of the icon — and nothing else on
+ * the page changes size: past the mark it still reads like a terminal.
+ * `clamp` so it is set by the width it has: 47px at 390, 64px on a desktop.
+ */
+.wordmark,
+.document h1.wordmark {
+  margin: 0 0 10px;
+  font-size: clamp(40px, 12vw, 64px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  text-shadow: 0 0 0.3em color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.wordmark-mark {
+  letter-spacing: -0.08em;
+}
+
 .document h2 {
   font-size: 15px;
   font-weight: normal;
@@ -711,12 +736,17 @@ html:not([data-js]) .boot-frame {
 
 .landing-mark {
   margin: 0;
-  color: var(--fg-faint);
-  letter-spacing: 0.04em;
+  /* Readable as a name rather than a caption, and still well short of the
+     headline under it, which is the hero here. */
+  font-size: clamp(17px, 4.6vw, 20px);
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.02em;
 }
 
 .landing-chevron {
   color: var(--accent);
+  text-shadow: 0 0 0.35em color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .landing-sub {

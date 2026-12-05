@@ -168,7 +168,7 @@ test('somebody who has just arrived is told where to find out what this is', asy
 test('the rundown is a page, readable without typing anything', async ({ page }) => {
   await page.goto('/about')
 
-  await expect(page.locator('h1')).toHaveText('typd')
+  await expect(page.getByRole('heading', { level: 1, name: 'typd' })).toBeVisible()
   await expect(page.getByTestId('operator')).toHaveText('typd is operated by Promethean Ventures LLC.')
   await expect(page.locator('body')).toContainText('entire interface is a command prompt')
   await expect(page.locator('body')).toContainText('commons')

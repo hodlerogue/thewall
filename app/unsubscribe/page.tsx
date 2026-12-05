@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Wordmark } from '@/components/Wordmark'
 import { createAdminClient } from '@/lib/supabase/server'
 
 export const metadata: Metadata = {
@@ -53,13 +54,13 @@ export default async function Unsubscribe({
   }
 
   return (
-    <main className="page">
-      <h1>typd</h1>
+    <main className="document">
+      <Wordmark />
 
       {outcome === 'done' && fromNews && (
         <>
           <p>that’s off. no more updates from the team.</p>
-          <p className="quiet">
+          <p className="document-meta">
             nothing else about your account changes. if you change your mind, <code>news on</code>{' '}
             turns them back on.
           </p>
@@ -69,7 +70,7 @@ export default async function Unsubscribe({
       {outcome === 'done' && !fromNews && (
         <>
           <p>that’s off. no more email.</p>
-          <p className="quiet">
+          <p className="document-meta">
             replies still wait for you at the prompt — type <code>mail</code> when you next drop
             in. if you change your mind, <code>notify on</code> turns this back on.
           </p>
@@ -79,7 +80,7 @@ export default async function Unsubscribe({
       {outcome === 'unknown' && (
         <>
           <p>that link doesn’t match anything.</p>
-          <p className="quiet">
+          <p className="document-meta">
             it may have been used already, in which case nothing more is being sent to you. you can
             always type <code>{off}</code> at the prompt to be sure.
           </p>
@@ -89,14 +90,14 @@ export default async function Unsubscribe({
       {outcome === 'broken' && (
         <>
           <p>something went wrong turning that off.</p>
-          <p className="quiet">
+          <p className="document-meta">
             type <code>{off}</code> at the prompt and it will stop — that path does not depend
             on this page working.
           </p>
         </>
       )}
 
-      <p className="quiet">
+      <p className="document-meta">
         <Link href="/lobby">back to typd</Link>
       </p>
     </main>

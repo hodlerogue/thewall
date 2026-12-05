@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Wordmark } from '@/components/Wordmark'
 import { ABOUT } from '@/lib/guide/about'
 import { COMMANDS } from '@/lib/commands/registry'
 import { CONTACT, OPERATOR } from '@/lib/legal/documents'
@@ -36,7 +37,7 @@ export default function Page() {
 
   return (
     <main className="document">
-      <h1>typd</h1>
+      <Wordmark />
       <p className="document-meta">a social site that is entirely a command prompt</p>
 
       {ABOUT.map((section) => (
