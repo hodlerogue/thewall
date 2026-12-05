@@ -88,6 +88,7 @@ const RESERVED = new Set([
   'root',
   'system',
   'thewall',
+  'typd',
   'commons',
   'lobby',
   'moderator',

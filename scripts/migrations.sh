@@ -68,6 +68,8 @@ MIGRATION_PROBES=(
   "20261110010000_push.sql|select to_regclass('public.push_subscriptions') is not null"
   "20261201000000_alerts_say_who.sql|select pg_get_function_result('public.claim_pushes(integer)'::regprocedure) like '%authors%'"
   "20261201010000_team_updates.sql|select to_regclass('public.news_settings') is not null"
+  # Wording only, so the wording is what applied means.
+  "20261205000000_push_notifications_wording.sql|select prosrc like '%for push notifications.%' from pg_proc where oid = 'public.push_subscribe(text, text, text)'::regprocedure"
 )
 
 probe_for() {

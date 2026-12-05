@@ -1,4 +1,6 @@
-# thewall.social
+# typd (formerly thewall.social)
+
+Live at **typd.run**. The old domain redirects there; see GOING-LIVE §2d.
 
 A social site where the entire interface is a command prompt. Rooms, posts and
 replies are navigated the way a filesystem is navigated.
@@ -22,7 +24,7 @@ Where the code makes a decision the document argued about, the comment cites the
 section. That's deliberate: the reasoning is worth more than the code, and the
 code is short.
 
-`thewall.social/about` is the same thing for people **using** it — what the
+`typd.run/about` is the same thing for people **using** it — what the
 place is, why it is a prompt, and how the pieces fit. It exists against the
 argument below, and answers it rather than overruling it: the part that would
 rot, the list of verbs, is generated from the registry at render time, so the
@@ -152,7 +154,7 @@ assertion aimed at the user's own row.
 
 **Location is the only navigation state.** `{room?, postId?, person?}` drives the
 prompt string, the palette set, the valid command set and the URL at once — which
-is why `thewall.social/music/12` and `go 12` are the same address (§3.4). The lobby
+is why `typd.run/music/12` and `go 12` are the same address (§3.4). The lobby
 lives at `/lobby` so that `/` can put arrivals in commons without making `leave`
 impossible.
 
@@ -296,7 +298,7 @@ what it was, a manual lever.
 
 Names are checked against a table of reserved slugs, every one of them a real
 path under `app/`. A room called `terms` would be shadowed by `/terms` forever:
-`go terms` would work, `thewall.social/terms` would not, and §3.4's "the prompt
+`go terms` would work, `typd.run/terms` would not, and §3.4's "the prompt
 path is the URL" would be quietly false for exactly one room.
 
 ## Finding things, and the pipe
@@ -412,7 +414,7 @@ the shoulder, and the lever gets used at the moment somebody is being harassed.
 
 ## Somebody, and their wall
 
-`go ~marisol`, or `thewall.social/~marisol` — the same value, since §3.4 makes
+`go ~marisol`, or `typd.run/~marisol` — the same value, since §3.4 makes
 the prompt path and the URL one thing. It shows who they are, when they arrived,
 whether they ever followed a key, and their recent posts, each carrying the
 `room/id` it actually lives at.

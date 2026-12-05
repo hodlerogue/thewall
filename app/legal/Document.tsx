@@ -19,7 +19,7 @@ export function LegalPage({ document }: { document: Document }) {
   return (
     <main className="document">
       <h1>{document.title}</h1>
-      <p className="document-meta">thewall.social — last updated {LAST_UPDATED}</p>
+      <p className="document-meta">typd — last updated {LAST_UPDATED}</p>
 
       {/*
         * Loud on purpose, and only on the terms.

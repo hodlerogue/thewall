@@ -634,7 +634,7 @@ export function renderProfile(profile: Profile, now = new Date()): Line[] {
    * one person, everywhere. And no silent caps, the rule this was the last
    * listing to break — at the top, since everything missing is older.
    */
-  lines.push({ text: `what ${profile.name} has said — on the wall and in rooms.`, tone: 'faint' })
+  lines.push({ text: `what ${profile.name} has said — on their wall and in rooms.`, tone: 'faint' })
   if (profile.posts.length >= PROFILE_PAGE) {
     lines.push({ text: `the newest ${PROFILE_PAGE}. older goes back further.`, tone: 'faint' })
   }

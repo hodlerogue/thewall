@@ -257,7 +257,7 @@ test('the terms are readable before you agree, without losing the signup', async
   // kept` was already on screen and had never worked — mid-signup it came back
   // as "that doesn't look like an email address".
   await type(page, 'privacy')
-  await expect(scrollback(page)).toContainText('reading thewall is anonymous')
+  await expect(scrollback(page)).toContainText('reading typd is anonymous')
 
   // Still mid-signup: the next thing typed is still the email, and the held
   // sentence is still held — which two whole documents later is proved by the

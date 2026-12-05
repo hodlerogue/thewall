@@ -22,8 +22,8 @@ import { START } from '@/lib/shell/types'
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'thewall.social',
-    short_name: 'thewall',
+    name: 'typd',
+    short_name: 'typd',
     description: 'a social site where the whole interface is a command prompt',
     start_url: START,
     scope: '/',

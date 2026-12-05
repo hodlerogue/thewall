@@ -43,7 +43,7 @@ describe('older on somebody’s page', () => {
     const run = harness(50)
     const out = text((await run('go ~marisol', {})).lines)
     expect(out).toContain(`the newest ${PROFILE_PAGE}. older goes back further.`)
-    expect(out).toContain('what marisol has said — on the wall and in rooms.')
+    expect(out).toContain('what marisol has said — on their wall and in rooms.')
   })
 
   it('says nothing of the kind when that is everything', async () => {

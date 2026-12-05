@@ -39,7 +39,7 @@ export interface SendResult {
  * because it is the only thing that works if somebody has closed the tab.
  */
 function body(link: string, code: string | null): string {
-  const lines = ['this signs you in, and keeps your name yours.', '']
+  const lines = ['this signs you in to typd, and keeps your name yours.', '']
 
   if (code) {
     lines.push(
@@ -64,8 +64,30 @@ function body(link: string, code: string | null): string {
     '',
     'if you did not ask for this, ignore it — nothing was created in',
     'your name that you did not create yourself.',
+    ...signature(new URL(link).host),
   )
   return lines.join('\n')
+}
+
+/**
+ * The foot of every email: the name, the address it came from, who runs it,
+ * and how to reach a person.
+ *
+ * The host is the one the email's own links use, never a constant, so an
+ * email can never name one domain and link to another — before the move it
+ * says whatever production is still served from, after it typd.run.
+ *
+ * The contact address is not printed. It is still hello@thewall.social until
+ * typd.run receives mail, and showing the old name under a typd email reads as
+ * a mistake; `reply_to` carries it, so "reply to this" reaches the same inbox.
+ */
+export function signature(host: string): string[] {
+  return ['', '—', `typd · ${host}`, 'run by promethean ventures llc. reply to this to reach a person.']
+}
+
+/** The key email, as it is sent. Exported so it can be previewed. */
+export function keyEmail(link: string, code: string | null): { subject: string; text: string } {
+  return { subject: 'your key to typd', text: body(link, code) }
 }
 
 /**
@@ -82,15 +104,29 @@ function body(link: string, code: string | null): string {
  *
  *   Writing `null` explicitly is still allowed. Forgetting is not.
  */
+/**
+ * Who mail is from. `MAIL_FROM` wins whenever it is set, which is how a deploy
+ * keeps sending from an address its provider has already verified.
+ *
+ * The default is the new domain, and it only works once typd.run is verified
+ * at Resend: before that, a deploy with no `MAIL_FROM` has its sign-in keys
+ * refused by the provider. So set `MAIL_FROM` until the domain is verified.
+ */
+export const DEFAULT_MAIL_FROM = 'typd <key@typd.run>'
+
+export function mailFrom(): string {
+  return process.env.MAIL_FROM?.trim() || DEFAULT_MAIL_FROM
+}
+
 export async function sendMagicLink(
   to: string,
   link: string,
   code: string | null,
 ): Promise<SendResult> {
   const key = process.env.RESEND_API_KEY
-  const from = process.env.MAIL_FROM
+  const from = mailFrom()
 
-  if (!key || !from) {
+  if (!key) {
     // Not an error. It is how this runs locally, and the link still works.
     console.log(`\n  magic link for ${to}:\n  ${link}\n${code ? `  code: ${code}\n` : ''}`)
     return {
@@ -127,8 +163,7 @@ export async function sendMagicLink(
          * the code exists is that somebody is on a phone, which is exactly when
          * the lock screen is in play.
          */
-        subject: 'your key to thewall',
-        text: body(link, code),
+        ...keyEmail(link, code),
       }),
     })
 

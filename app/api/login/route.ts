@@ -1,3 +1,4 @@
+import { CONTACT } from '@/lib/legal/documents'
 import { NextResponse } from 'next/server'
 import { validateName } from '@/lib/auth/names'
 import { clientHash } from '@/lib/auth/clientHash'
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
     // and a key that signs them into an account which refuses every write is
     // worse than a plain answer.
     return NextResponse.json(
-      { error: 'that account was closed. hello@thewall.social if that’s wrong.' },
+      { error: `that account was closed. ${CONTACT} if that’s wrong.` },
       { status: 403 },
     )
   }

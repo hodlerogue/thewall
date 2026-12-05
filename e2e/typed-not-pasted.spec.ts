@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /*
- * thewall is typed, not pasted: a paste longer than a few words is refused
+ * typd is typed, not pasted: a paste longer than a few words is refused
  * with one line saying so, and a name, a code, a link or an address goes in.
  * Real pastes use the system clipboard; the events a browser may send instead
  * (beforeinput, drop) are dispatched on the real input to prove they are heard.
  */
 
-const NOTICE = 'thewall is typed, not pasted. links and short bits still paste.'
+const NOTICE = 'typd is typed, not pasted. links and short bits still paste.'
 const PROSE = 'This is a thoughtful paragraph that an assistant wrote for me to post.'
 
 const prompt = (page: Page) => page.getByTestId('prompt-input')

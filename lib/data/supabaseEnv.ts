@@ -308,9 +308,9 @@ export function supabaseEnv(client: SupabaseClient, live?: Live): Env {
       })
       if (error) {
         if (/Could not find the function|schema cache|PGRST202/i.test(error.message)) {
-          return { ok: false as const, reason: 'alerts aren’t switched on here yet.' }
+          return { ok: false as const, reason: 'push notifications aren’t switched on here yet.' }
         }
-        return { ok: false as const, reason: error.message || 'couldn’t turn alerts on just now.' }
+        return { ok: false as const, reason: error.message || 'couldn’t turn push notifications on just now.' }
       }
       return { ok: true as const, replaced: data === true }
     },

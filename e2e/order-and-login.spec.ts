@@ -294,8 +294,13 @@ test.describe('the daily email is a thing you switch off', () => {
     await type(page, 'say hello there')
     await type(page, 'quitter')
     await type(page, 'quitter@example.com')
+    // Each answer before the next command: the prompt runs one at a time and
+    // ignores Enter while the last is still in flight, so typing straight on
+    // after signup could drop `notify off` and leave the test reading "on".
+    await expect(scrollback(page)).toContainText('want the occasional update from the team')
 
     await type(page, 'notify off')
+    await expect(scrollback(page)).toContainText('off. nothing more will be sent')
     await type(page, 'notify')
     await expect(scrollback(page)).toContainText('off. nothing is emailed to you')
   })
@@ -318,7 +323,7 @@ test.describe('the daily email is a thing you switch off', () => {
     // Glossed for the way out, not the way in. It is on, so somebody scanning
     // this list is far likelier to be looking for how to stop it, and a gloss
     // that reads as an offer hides that from them.
-    await expect(scrollback(page)).toContainText('notify — the daily email and alerts, and how to stop them')
+    await expect(scrollback(page)).toContainText('notify — the daily email and push notifications, and how to stop them')
   })
 
   test('a guest is told there is nowhere to send anything', async ({ page }) => {
@@ -360,7 +365,7 @@ test.describe('the unsubscribe link in the email', () => {
     await page.goto('/unsubscribe?t=00000000-0000-4000-8000-000000000000')
     // Fixtures have no database, so the honest answer is "that link doesn't
     // match anything" — and it is still a page rather than a crash.
-    await expect(page.locator('main')).toContainText('thewall.social')
+    await expect(page.locator('main')).toContainText('typd')
   })
 
   test('says how to stop it without this page, in case this page is the thing broken', async ({

@@ -52,7 +52,7 @@
 #   NEXT_PUBLIC_SITE_URL           the address people actually type — your
 #                                  custom domain, NOT the .netlify.app one
 #   RESEND_API_KEY                 server only — sends the key (§4.7)
-#   MAIL_FROM                      e.g. thewall <key@thewall.social>
+#   MAIL_FROM                      e.g. typd <key@typd.run> (the default; needs typd.run verified at Resend)
 #
 # NEXT_PUBLIC_* values are baked into the client bundle when the build runs, so
 # adding one afterwards changes nothing until you redeploy. Set them first.
@@ -68,3 +68,44 @@
 # Netlify vouches for it (`URL`, `DEPLOY_PRIME_URL`), which fixes this by itself
 # when the custom domain is the site's primary domain. Set the variable anyway:
 # it is what the fallback uses, and it is what `doctor` checks against.
+
+# ---------------------------------------------------------------------------
+# The old name. thewall.social is now typd.run.
+#
+# thewall.social and www.thewall.social stay attached to this site as domain
+# aliases (typd.run is the primary domain), and every request to either goes
+# to the same path on typd.run. Netlify carries the query string through a 301
+# unless the rule matches on it, so a key link (/auth/callback?token_hash=…),
+# an unsubscribe link (/unsubscribe?t=…) or a shared address (/music/12) in
+# anything already sent lands where it meant to. `force` because those paths
+# exist here too, and a rule without it would only run when nothing matched.
+#
+# 301 rather than 308 because it is the one every client and crawler treats as
+# permanent. The cost: a mail client's one-click unsubscribe POST to an old
+# address becomes a GET in clients that follow it, and the page acts on a GET
+# too, so it still works where the client follows redirects at all.
+# ---------------------------------------------------------------------------
+
+[[redirects]]
+  from = "https://thewall.social/*"
+  to = "https://typd.run/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.thewall.social/*"
+  to = "https://typd.run/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://thewall.social/*"
+  to = "https://typd.run/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.thewall.social/*"
+  to = "https://typd.run/:splat"
+  status = 301
+  force = true

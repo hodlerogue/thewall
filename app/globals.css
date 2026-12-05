@@ -587,6 +587,31 @@ html:not([data-js]) .boot-frame {
   margin: 0;
 }
 
+/*
+ * The wordmark — the second place this site departs from a single type size.
+ *
+ * `>_ typd` at the top of a page that is about the site itself: /about, and the
+ * unsubscribe page somebody reaches from an email. At 15px the four letters of
+ * "typd" all but vanished, where "thewall" had been eight. So the name is set
+ * large, in the accent, with the soft glow of the icon — and nothing else on
+ * the page changes size: past the mark it still reads like a terminal.
+ * `clamp` so it is set by the width it has: 47px at 390, 64px on a desktop.
+ */
+.wordmark,
+.document h1.wordmark {
+  margin: 0 0 10px;
+  font-size: clamp(40px, 12vw, 64px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  text-shadow: 0 0 0.3em color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.wordmark-mark {
+  letter-spacing: -0.08em;
+}
+
 .document h2 {
   font-size: 15px;
   font-weight: normal;
@@ -700,27 +725,41 @@ html:not([data-js]) .boot-frame {
  * it is set by the width it actually has, starting at 380px.
  */
 .landing-headline {
-  font-size: clamp(30px, 8.4vw, 52px);
+  /* A step above the logo over it at every width: 46.8px against 39px at
+     390, 64px against 56px on a desktop. */
+  font-size: clamp(44px, 12vw, 64px);
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.02em;
-  margin: 10px 0 0;
+  /* The logo above carries the gap, so nothing is added here. */
+  margin: 0;
   color: var(--fg);
   text-wrap: balance;
 }
 
 .landing-mark {
-  margin: 0;
-  color: var(--fg-faint);
-  letter-spacing: 0.04em;
+  /* The logo: `>_ typd`, set like the /about wordmark — bold, amber, with the
+     icon's glow. Big enough to read as a logo, and a step under the headline
+     so the sentence is still the hero: 39px against 46.8px at 390, 56px
+     against 64px on a desktop. The gap below keeps the two from crowding. */
+  margin: 0 0 clamp(14px, 3.2vw, 22px);
+  font-size: clamp(36px, 10vw, 56px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  text-shadow: 0 0 0.3em color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .landing-chevron {
   color: var(--accent);
+  letter-spacing: -0.08em;
 }
 
 .landing-sub {
-  margin: 14px 0 22px;
+  /* Tighter than it was, so the live demo still starts in the top 45% of a
+     380×740 phone under the larger logo and headline. */
+  margin: 10px 0 16px;
   max-width: var(--prose);
   color: var(--fg-dim);
   font-size: clamp(15px, 4vw, 17px);
@@ -979,6 +1018,16 @@ html:not([data-js]) .boot-frame {
   height: auto;
   border-radius: 8px;
   margin: 0 0 28px;
+}
+
+/* What install is for, under the last way in: small, like the demo's
+   footnote, so it is a note for later rather than a second call to action. */
+.landing-install {
+  margin: 18px 0 18px;
+  max-width: var(--prose);
+  color: var(--fg-dim);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .landing-footer {

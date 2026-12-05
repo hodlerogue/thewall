@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
-import { MARK_BLOCK, MARK_CHEVRON, MARK_GROUND, MARK_INK } from '@/lib/brand/mark'
+import { markSvg } from '@/lib/brand/mark'
+import { canonicalHost } from '@/lib/seo/site'
 import { THEMES } from '@/lib/shell/themes'
 import type { Line, Tone } from '@/lib/shell/types'
 
@@ -37,11 +38,8 @@ const COLOURS: Record<Tone, string> = {
 /** §3.2 — depth is indentation, the same step the shell uses. */
 const STEP = 26
 
-const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="${MARK_GROUND}"/>
-  <path d="${MARK_CHEVRON}" fill="none" stroke="${MARK_INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect ${MARK_BLOCK} fill="${MARK_INK}"/>
-</svg>`
+// The same mark as every icon, on a rounded ground. See lib/brand/mark.ts.
+const MARK = markSvg({ rounded: true })
 
 /**
  * Vendored and subset to 17K rather than fetched at build time.
@@ -59,6 +57,16 @@ async function typeface(): Promise<ArrayBuffer> {
 /** How many lines fit before the footer. Beyond this the card is a wall. */
 const MAX_LINES = 9
 
+/**
+ * What a card shows of the lines the shell would print: everything but the
+ * hints. A hint is an instruction for somebody at the prompt — "reply
+ * <something> answers the post" — and nobody looking at a preview can act on
+ * it, so on a card it was only ever a line cut off at the edge.
+ */
+export function cardLines(lines: readonly Line[]): readonly Line[] {
+  return lines.filter((line) => !line.hint).slice(0, MAX_LINES)
+}
+
 export async function ogCard({
   path,
   lines,
@@ -69,7 +77,7 @@ export async function ogCard({
   lines: readonly Line[]
   footer?: string
 }) {
-  const shown = lines.slice(0, MAX_LINES)
+  const shown = cardLines(lines)
 
   return new ImageResponse(
     (
@@ -94,7 +102,8 @@ export async function ogCard({
             alt=""
           />
           <div style={{ display: 'flex', marginLeft: 22, color: WARM['--accent'], fontSize: 40 }}>
-            thewall.social{path}
+            {canonicalHost()}
+            {path}
           </div>
         </div>
 

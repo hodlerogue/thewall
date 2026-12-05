@@ -120,7 +120,7 @@ export function Shell({
 
       if (!useFixtures && !isConfigured()) {
         setFailure([
-          { text: 'thewall needs a supabase project.', tone: 'error' },
+          { text: 'typd needs a supabase project.', tone: 'error' },
           {
             text: 'set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, then redeploy — they are baked in at build time.',
             tone: 'faint',
@@ -260,7 +260,7 @@ export function Shell({
         name: existingName,
         subscribe: live?.subscribe,
         lines: [
-          { text: 'thewall.social', tone: 'accent' },
+          { text: 'typd', tone: 'accent' },
           ...(useFixtures
             ? [{ text: 'demo — nothing you type here is saved.', tone: 'faint' as const }]
             : []),

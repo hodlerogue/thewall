@@ -74,7 +74,7 @@ async function Lobby() {
 
   return (
     <article className="readable">
-      <h1>thewall.social</h1>
+      <h1>typd</h1>
       <p>
         A social site where the whole interface is a command prompt. These are the rooms;
         walk into one and read what people said there. <Link href="/about">What this is</Link>.

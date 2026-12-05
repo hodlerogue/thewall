@@ -47,7 +47,7 @@ self.addEventListener('push', (event) => {
     alert = {}
   }
   event.waitUntil(
-    self.registration.showNotification(alert.title || 'thewall', {
+    self.registration.showNotification(alert.title || 'typd', {
       body: alert.body || 'a reply is waiting',
       tag: alert.tag || 'thewall:mail',
       icon: '/icon-192.png',

@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { truncateForCard } from '@/lib/brand/og'
+import { cardLines, truncateForCard } from '@/lib/brand/og'
+import { renderPost } from '@/lib/shell/render'
 import { DEFAULT_ROOM } from '@/lib/shell/env'
 import { FRONT_DOOR } from '@/lib/shell/types'
 
@@ -203,3 +204,23 @@ describe('a room and a post still draw themselves', () => {
     expect(existsSync(join(process.cwd(), 'app/[room]/[postId]/opengraph-image.tsx'))).toBe(true)
   })
 })
+
+describe('what a card leaves out', () => {
+  it('drops hint lines, which nobody looking at a preview can act on, and keeps the rest', () => {
+    const post = {
+      id: 12,
+      author: 'jameson',
+      body: 'found my dad’s records',
+      createdAt: new Date(),
+      replies: [{ id: 1, author: 'marisol', body: 'warped ones still play', createdAt: new Date() }],
+    }
+    const lines = renderPost(post)
+    expect(lines.some((line) => line.hint)).toBe(true)
+    const shown = cardLines(lines)
+    expect(shown.some((line) => line.hint)).toBe(false)
+    expect(shown.map((line) => line.text)).toEqual(
+      lines.filter((line) => !line.hint).map((line) => line.text),
+    )
+  })
+})
+

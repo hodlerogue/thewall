@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og'
-import { MARK_BLOCK, MARK_CHEVRON, MARK_GROUND, MARK_INK } from '@/lib/brand/mark'
+import { markSvg } from '@/lib/brand/mark'
 
 /**
  * The home-screen icon, for anyone who saves this to a phone.
@@ -17,11 +17,8 @@ import { MARK_BLOCK, MARK_CHEVRON, MARK_GROUND, MARK_INK } from '@/lib/brand/mar
 export const size = { width: 180, height: 180 }
 export const contentType = 'image/png'
 
-const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="${MARK_GROUND}"/>
-  <path d="${MARK_CHEVRON}" fill="none" stroke="${MARK_INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect ${MARK_BLOCK} fill="${MARK_INK}"/>
-</svg>`
+// Full bleed, with the glow: iOS rounds it and ignores transparency.
+const MARK = markSvg({ rounded: false, glow: true })
 
 export default function AppleIcon() {
   return new ImageResponse(

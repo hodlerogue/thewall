@@ -18,6 +18,7 @@ import {
   DEMO_TURNS,
   DESCRIPTION,
   HEADLINE,
+  INSTALL_NOTE,
   POSTER_ALT,
   PROOFS,
   STATEMENT,
@@ -45,6 +46,7 @@ const prose = [
   CARD_BODY,
   CARD_ALT,
   DEMO_FOOTNOTE,
+  INSTALL_NOTE,
   ...PROOFS.flatMap((proof) => [proof.heading, proof.body]),
 ].join(' ')
 
@@ -109,6 +111,20 @@ describe('the landing copy', () => {
       expect(proof.sample.length, proof.heading).toBeGreaterThan(2)
       expect(proof.sample.some((line) => line.tone === 'echo'), proof.heading).toBe(true)
     }
+  })
+
+  it('says install is where push notifications come from, not just an icon', () => {
+    expect(INSTALL_NOTE).toMatch(/\binstall\b/)
+    expect(INSTALL_NOTE).toContain('home screen')
+    expect(INSTALL_NOTE).toMatch(/push notifications/i)
+    // Spelled out per platform, not "the only way", which implied a catch elsewhere.
+    expect(INSTALL_NOTE).toMatch(/work in the browser on Android and computers/)
+    expect(INSTALL_NOTE).toMatch(/Android and computers — type notify push on\./)
+    // The iPhone steps, in the order they have to happen.
+    expect(INSTALL_NOTE).toMatch(/On an iPhone, add typd to the home screen first, open it from there, sign in with login, then type notify push on\./)
+    expect(INSTALL_NOTE).not.toMatch(/only way/)
+    // Never what an alert says: that is the policy's line, not this page's.
+    expect(INSTALL_NOTE).not.toMatch(/what they said|the reply itself/)
   })
 
   it('says out loud that the demo keeps nothing', () => {

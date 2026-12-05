@@ -3378,6 +3378,13 @@ begin;
   insert into public.profiles (id, name, verified_at) values
     (:'sub', 'pushsub', now()), (:'rep', 'pushrep', now()), (:'bad', 'pushbad', null);
 
+  -- What it says when it refuses is what the site calls them (20261205000000).
+  select tests.ok(
+    (select prosrc like '%then ask for push notifications.%' and prosrc not like '%alerts%'
+       from pg_proc where oid = 'public.push_subscribe(text, text, text)'::regprocedure),
+    'push_subscribe says push notifications, never alerts'
+  );
+
   set local role authenticated;
   set local request.jwt.claim.sub = :'sub';
   select tests.ok(public.push_subscribe (:'url1', 'k', 'a') = false, 'a device can sign up for alerts');

@@ -29,10 +29,10 @@ async function fire(handler: ((event: unknown) => void) | undefined, event: Reco
 describe('an alert arriving', () => {
   it('shows what the server sent, one per thread', async () => {
     const { self, handlers } = worker()
-    const alert = { title: 'thewall', body: 'one reply is waiting', tag: 'thewall:music/12', url: '/music/12' }
+    const alert = { title: 'typd', body: 'one reply is waiting', tag: 'thewall:music/12', url: '/music/12' }
     await fire(handlers.get('push'), { data: { json: () => alert } })
     expect(self.registration.showNotification).toHaveBeenCalledWith(
-      'thewall',
+      'typd',
       expect.objectContaining({ body: 'one reply is waiting', tag: 'thewall:music/12', data: { url: '/music/12' } }),
     )
   })
@@ -40,7 +40,7 @@ describe('an alert arriving', () => {
   it('still shows something when it cannot be read', async () => {
     const { self, handlers } = worker()
     await fire(handlers.get('push'), { data: { json: () => { throw new Error('garbled') } } })
-    expect(self.registration.showNotification).toHaveBeenCalledWith('thewall', expect.objectContaining({ body: 'a reply is waiting' }))
+    expect(self.registration.showNotification).toHaveBeenCalledWith('typd', expect.objectContaining({ body: 'a reply is waiting' }))
   })
 })
 

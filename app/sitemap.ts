@@ -1,3 +1,4 @@
+import { canonicalOrigin } from '@/lib/seo/site'
 import type { MetadataRoute } from 'next'
 import { ogEnv } from '@/lib/brand/ogData'
 
@@ -32,7 +33,7 @@ export const revalidate = 3600
 const POSTS = 500
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://thewall.social'
+  const site = canonicalOrigin()
   const at = (path: string) => `${site.replace(/\/$/, '')}${path}`
 
   /*

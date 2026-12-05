@@ -17,7 +17,7 @@ import type { Line } from '@/lib/shell/types'
  * hero.
  */
 
-export const WORDMARK = 'thewall.social'
+export const WORDMARK = 'typd'
 
 /**
  * What it is, in the words somebody would use to describe it to a friend.
@@ -144,13 +144,21 @@ export const CARD_ALT = `The share card for the ${CARD_ROOM} room: a terminal wi
  * screenshot. Here, at the end, with nothing asserted about it.
  */
 export const POSTER_ALT =
-  'thewall.social, illustrated: a terminal window listing rooms and the commands look, go, who and theme, beside the words "social network, but in command prompt".'
+  'typd, illustrated: a terminal window listing rooms and the commands look, go, who and theme, beside the words "social network, but in command prompt".'
 
 export const CTA_PRIMARY = 'open the prompt'
 export const CTA_SECONDARY = 'read the rundown'
 
 /** The last thing said, above the last way in. */
 export const CLOSING = 'There is a prompt waiting, and people behind it.'
+
+/**
+ * Under the last way in: that `install` is more than an icon. On Android and
+ * computers push notifications work in the browser too; on an iPhone they need
+ * the home-screen app, so that is said plainly rather than as "the only way".
+ */
+export const INSTALL_NOTE =
+  'Type install at the prompt to keep typd on your home screen. Push notifications work in the browser on Android and computers — type notify push on. On an iPhone, add typd to the home screen first, open it from there, sign in with login, then type notify push on.'
 
 /** Under the demo, once it has played itself out. */
 export const DEMO_INVITATION = 'your turn — tap a command, then press enter'

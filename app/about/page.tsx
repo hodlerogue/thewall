@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Wordmark } from '@/components/Wordmark'
 import { ABOUT } from '@/lib/guide/about'
 import { COMMANDS } from '@/lib/commands/registry'
-import { CONTACT } from '@/lib/legal/documents'
+import { CONTACT, OPERATOR } from '@/lib/legal/documents'
 import { START } from '@/lib/shell/types'
 
 export const metadata: Metadata = {
-  title: 'about — thewall.social',
+  title: 'about — typd',
   description:
-    'What thewall.social is, why the whole interface is a command prompt, and how to use it.',
+    'What typd is, why the whole interface is a command prompt, and how to use it.',
 }
 
 /**
@@ -36,7 +37,7 @@ export default function Page() {
 
   return (
     <main className="document">
-      <h1>thewall</h1>
+      <Wordmark />
       <p className="document-meta">a social site that is entirely a command prompt</p>
 
       {ABOUT.map((section) => (
@@ -102,6 +103,8 @@ export default function Page() {
         <Link href="/hello">the short version</Link> · <Link href="/terms">terms</Link> ·{' '}
         <Link href="/privacy">privacy</Link> · <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
       </p>
+      {/* Spelled as the legal text spells it; only terms and privacy named the company. */}
+      <p className="document-meta" data-testid="operator">typd is operated by {OPERATOR}.</p>
       <p className="document-meta">
         <Link href={START}>← go to the prompt</Link>
       </p>

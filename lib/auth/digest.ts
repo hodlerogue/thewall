@@ -1,4 +1,5 @@
 import { CONTACT } from '@/lib/legal/documents'
+import { mailFrom, signature } from '@/lib/auth/mail'
 
 /**
  * The one email this site sends that nobody asked for in the moment.
@@ -19,7 +20,7 @@ export interface Digest {
 export function digestText(digest: Digest, siteUrl: string): string {
   const many = digest.unread === 1 ? 'somebody answered you' : `${digest.unread} replies are waiting`
   return [
-    `${many} on thewall.`,
+    `${many} on typd.`,
     '',
     `${siteUrl}/lobby — type mail to read them.`,
     '',
@@ -27,6 +28,7 @@ export function digestText(digest: Digest, siteUrl: string): string {
     'notify off at the prompt.',
     '',
     unsubscribeUrl(siteUrl, digest.token),
+    ...signature(new URL(siteUrl).host),
   ].join('\n')
 }
 
@@ -55,9 +57,9 @@ export function newsUnsubscribeUrl(siteUrl: string, token: string): string {
  */
 export async function sendDigest(digest: Digest, siteUrl: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY
-  const from = process.env.MAIL_FROM
+  const from = mailFrom()
 
-  if (!key || !from) {
+  if (!key) {
     console.log(`\n  digest for ${digest.email}: ${digest.unread} waiting\n`)
     return false
   }

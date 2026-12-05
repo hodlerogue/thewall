@@ -12,7 +12,7 @@ these fail silently — the site keeps loading and one feature is quietly dead.
 ## 1. The database
 
 Your project was set up when there were three migrations. There are now
-thirty-six. What the rest add: the column-scoped grants that close two console
+thirty-seven. What the rest add: the column-scoped grants that close two console
 bypasses, mail, the kill switch, rename, erasure, walls, rooms people make, the
 feed, three more rooms, the daily email, rooms that grew out of a room, that
 email being on by default, never mailing an address that cannot receive, a
@@ -28,12 +28,15 @@ lobby (`20261022000000`; until it lands they stay listed and nothing breaks),
 `older` on somebody's page and `find --limit` up to 100 (`20261023000000`; until
 it lands `older` there says it isn't switched on and everything else works),
 direct answers to your replies counted as mail (`20261110000000`),
-alerts on your phone (`20261110010000`; until it lands, and until
+push notifications on your phone (`20261110010000`; until it lands, and until
 `VAPID_PRIVATE_KEY` is set, nobody is offered them — see 2b),
-alerts that say who answered (`20261201000000`; until it lands they say
-"one reply is waiting"),
+push notifications that say who answered (`20261201000000`; until it lands
+they say "one reply is waiting"),
 team updates, opt-in (`20261201010000`; until it lands `news` says it isn't
 switched on and signup doesn't ask — nothing sends updates yet, see 2c),
+"push notifications" rather than "alerts" in the three messages the database
+gives when it refuses one (`20261205000000`; wording only — until it lands
+those three still say "alerts", and either order with the deploy is fine),
 and the grant sweep below. **None of their features work until they are applied**, and none of
 them fail at build time — they fail in somebody's browser.
 
@@ -104,7 +107,7 @@ This is safe to run repeatedly now. On its first run against an existing project
 it probes for each migration, records the ones already there, and applies only
 the rest — nothing runs twice and nothing is skipped.
 
-**Worked when:** `db-check.sh` shows all thirty-six as `applied`, every room has
+**Worked when:** `db-check.sh` shows all thirty-seven as `applied`, every room has
 something in the last two columns, and the anon role reads all five objects.
 
 ### Reports and the admin dashboard
@@ -176,16 +179,16 @@ it is two `update`s and safe to re-run.
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project>.supabase.co` | |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the anon key | public by design; RLS decides what it reads |
 | `SUPABASE_SERVICE_ROLE_KEY` | the service_role key | **server only** — bypasses every policy |
-| `NEXT_PUBLIC_SITE_URL` | `https://thewall.social` | where the magic link comes back to |
+| `NEXT_PUBLIC_SITE_URL` | `https://typd.run` | where the magic link comes back to |
 | `RESEND_API_KEY` | from Resend | leave blank and keys go to the server log instead |
-| `MAIL_FROM` | `thewall <key@thewall.social>` | must be a verified domain at Resend |
+| `MAIL_FROM` | `typd <key@typd.run>` | must be a verified domain at Resend. Unset, it defaults to this — so keep it on an already-verified address until typd.run is |
 | `DIGEST_SECRET` | a long random string | leave it unset and the daily email route is **off**, not open |
-| `VAPID_PRIVATE_KEY` | the private half of the alert keys | **server only**. Unset, alerts are off and never offered |
+| `VAPID_PRIVATE_KEY` | the private half of the push notification keys | **server only**. Unset, push notifications are off and never offered |
 | `VAPID_SUBJECT` | optional, `mailto:you@...` | who push services can contact; defaults to the contact address |
 
-The public half of the alert keys, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, is in
+The public half of the push notification keys, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, is in
 `netlify.toml`, not here, so previews have it too. The two halves must be a pair;
-replacing them stops every device's alerts until each asks again.
+replacing them stops every device's push notifications until each asks again.
 
 `NEXT_PUBLIC_*` values are compiled into the browser bundle **at build time**.
 Adding one changes nothing until you redeploy. Set them first, then deploy.
@@ -226,7 +229,7 @@ Phoenix). Netlify runs scheduled functions on the production deploy only. To
 run it by hand:
 
 ```
-curl -fsS -X POST https://thewall.social/api/digest \
+curl -fsS -X POST https://typd.run/api/digest \
   -H "authorization: Bearer $DIGEST_SECRET"
 ```
 
@@ -246,9 +249,9 @@ site, and `401` without the header.
 
 ---
 
-## 2b. Alerts
+## 2b. Push notifications
 
-Three things, in this order, and alerts stay off until all three are done.
+Three things, in this order, and push notifications stay off until all three are done.
 
 1. `VAPID_PRIVATE_KEY` in Netlify (section 2), and a deploy after it.
 2. The migration `20261110010000_push.sql`. It also enables `pg_net`, which the
@@ -259,16 +262,16 @@ Three things, in this order, and alerts stay off until all three are done.
    production:
 
 ```
-update public.push_settings set kick_url = 'https://thewall.social/api/push/kick';
+update public.push_settings set kick_url = 'https://typd.run/api/push/kick';
 ```
 
 `netlify/functions/push-sweep.mts` calls the same route every hour as a
 backstop, since `pg_net` does not retry.
 
-**Worked when:** `curl -s https://thewall.social/api/push/status` answers
-`{"ready":true}`, a verified account is asked "want an alert…" after saying
-something in a room, and a reply from a second account shows an alert within a
-few seconds. On an iPhone that needs iOS 16.4 or later and the site on the home
+**Worked when:** `curl -s https://typd.run/api/push/status` answers
+`{"ready":true}`, a verified account is asked "want a push notification…" after
+saying something in a room, and a reply from a second account shows a push
+notification within a few seconds. On an iPhone that needs iOS 16.4 or later and the site on the home
 screen.
 
 ---
@@ -288,14 +291,91 @@ updates off and nothing else.
 
 ---
 
+## 2d. Moving from thewall.social to typd.run
+
+thewall is now **typd**, at **typd.run**. Everything a person sees says typd;
+what browsers and the database already hold under the old name — storage keys,
+the notification tag, `THEWALL`-style env names, the repo — is unchanged on
+purpose. The code is ready; these are the steps, in this order. None of them is
+done by the code.
+
+1. **Artwork.** `assets/thewallopengraph.png` (and the two cuts made from it,
+   `public/thewallopengraph.png` and `app/opengraph-image.png`) have
+   "thewall.social" painted in. Export new artwork to the same path and run
+   `node scripts/cut-artwork.mjs`. Until then the landing poster and the
+   front-door share card still show the old name.
+2. **Resend:** add and verify `typd.run` (SPF, DKIM, return-path). Only then set
+   `MAIL_FROM=typd <key@typd.run>`. Until then leave `MAIL_FROM` on the address
+   that already works — unset, it defaults to `typd <key@typd.run>`, and keys
+   would be refused.
+3. **Netlify** (site `046e9952-6b16-4b18-af62-99c753c56b8a`): add `typd.run` as a
+   custom domain and make it **primary**; keep `thewall.social` and
+   `www.thewall.social` as domain aliases. Set `NEXT_PUBLIC_SITE_URL=https://typd.run`
+   and redeploy (it is baked in at build). `URL` follows the primary domain by
+   itself, which is what the scheduled functions read.
+4. **DNS at the registrar:** point `typd.run` at Netlify (Netlify DNS
+   nameservers, or the A/ALIAS and CNAME records it gives you). When changing
+   anything for `thewall.social`, **keep its MX records and its Resend records**
+   — `hello@thewall.social` is still the contact address and the sender until
+   step 2 is done.
+5. **Supabase → Authentication → URL Configuration:** Site URL
+   `https://typd.run`; add `https://typd.run/auth/callback` to Redirect URLs.
+   Keys are verified by this site's own `/auth/callback` (`verifyOtp` with the
+   token from the link), so the allow-list is not on the critical path, but the
+   two should agree.
+6. **Push notifications:** `update public.push_settings set kick_url = 'https://typd.run/api/push/kick';`
+   The old address answers with a redirect and `pg_net` does not follow one, so
+   until this is changed only the hourly backstop sends them.
+
+**What carries over, and what does not.**
+
+- **Links already sent** — sign-in keys, unsubscribe links, shared addresses —
+  redirect with their path and query, so they work. A mail client's one-click
+  unsubscribe POST to an old address may not follow a redirect; the link itself
+  does.
+- **Being signed in does not.** Sessions are cookies, and cookies belong to a
+  domain: everybody is signed out on typd.run and needs `login` and their name.
+- **Theme and hints do not** either — they are in the browser's storage for the
+  old domain, which typd.run cannot read. The keys keep their names so nothing
+  is lost for anybody still on the old one.
+- **Push notifications keep arriving** on devices that turned them on at thewall.social: a
+  push subscription is addressed to the push service, not to this site, and the
+  old domain's worker still shows it. Tapping one opens the old address, which
+  redirects. But typd.run cannot see that subscription, so `notify` there says
+  push notifications are off, and saying yes again gives that browser a second
+  one — **duplicate push notifications on that device** until the old one is
+  pruned.
+- **Home-screen apps installed from thewall.social** open the old address,
+  which redirects off-origin into an in-app browser view, signed out. Remove the
+  old icon and add typd.run again.
+- **After about a month,** prune the old subscriptions: they are the ones never
+  opened on typd.run, since opening the site marks a device used.
+
+  ```
+  delete from public.push_subscriptions where last_used_at < '<the day typd.run went live>';
+  ```
+
+**What to tell people** (a commons post): thewall is now typd, at typd.run; old
+links still work; you will need to `login` again there; if you added it to your
+home screen, remove the old icon and add typd.run; if you had push
+notifications on, open typd.run and type `notify push on` — and expect a
+doubled notification or two until the old ones are cleared out. And, because
+the privacy policy and terms are re-dated for it: the site now says "push
+notifications" where it said "alerts". That is wording only — nothing changes
+about what is sent, to whom, or what is kept.
+
+---
+
 ## 3. The domain
 
-Point `thewall.social` at Netlify (**Domain management → Add a domain**), and
-let it issue the certificate. Until this is done, `NEXT_PUBLIC_SITE_URL` should
+Point `typd.run` at Netlify (**Domain management → Add a domain**), make it the
+primary domain, and let it issue the certificate. `thewall.social` and
+`www.thewall.social` stay on the site as domain aliases so the redirects in
+`netlify.toml` can answer for them — see 2d. Until this is done, `NEXT_PUBLIC_SITE_URL` should
 stay as the `.netlify.app` origin — a magic link pointing at a domain that does
 not resolve yet is worse than one pointing at an ugly URL.
 
-**Worked when:** `https://thewall.social` loads over HTTPS with no warning.
+**Worked when:** `https://typd.run` loads over HTTPS with no warning, and `https://thewall.social/music?x=1` lands on `https://typd.run/music?x=1`.
 
 ---
 
@@ -303,8 +383,10 @@ not resolve yet is worse than one pointing at an ugly URL.
 
 **Authentication → URL Configuration.**
 
-- **Site URL:** `https://thewall.social`
-- **Redirect URLs:** add `https://thewall.social/auth/callback`
+- **Site URL:** `https://typd.run`
+- **Redirect URLs:** add `https://typd.run/auth/callback` (and `https://typd.run/**`
+  if you prefer a pattern). Leave the `thewall.social` entries until the move
+  has settled; removing them buys nothing.
 
 Without this the magic link is refused when it arrives, which reads to the
 person clicking it as the link being broken.
@@ -315,7 +397,7 @@ person clicking it as the link being broken.
 
 ## 5. Email
 
-Resend needs `thewall.social` verified before it will send from it: **Domains →
+Resend needs `typd.run` verified before it will send from it: **Domains →
 Add domain**, then add the DNS records it gives you (SPF, DKIM, and it will ask
 for a return-path record too).
 
@@ -324,7 +406,7 @@ the app handles this without breaking (`resend` in the prompt says the address
 did not take the mail), but nobody can verify an account, which means everybody
 is stuck after one post.
 
-Also set up `hello@thewall.social` to actually receive mail. Both published
+Also keep `hello@thewall.social` receiving mail — it is still `CONTACT` (see 2d). Both published
 documents name it as the way to make an access, correction or deletion request,
 and an address in a privacy policy that bounces is worse than no address.
 
@@ -445,8 +527,8 @@ apart from each other:
 
 ```
   build            7bf4c9a on main          ← is the fix even deployed?
-  here             https://thewall.social
-  site url         https://thewall.social   ← a mismatch breaks the magic link
+  here             https://typd.run
+  site url         https://typd.run   ← a mismatch breaks the magic link
   session          signed in
   name             jameson
 ! verified         no — the key was never recorded

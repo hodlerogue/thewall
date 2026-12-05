@@ -111,11 +111,11 @@ test.describe('terms and privacy', () => {
   test('are readable in the prompt, without an account', async ({ page }) => {
     await page.goto('/commons')
     await type(page, 'privacy')
-    await expect(scrollback(page)).toContainText('reading thewall is anonymous')
-    await expect(scrollback(page)).toContainText('thewall.social/privacy')
+    await expect(scrollback(page)).toContainText('reading typd is anonymous')
+    await expect(scrollback(page)).toContainText('typd.run/privacy')
 
     await type(page, 'terms')
-    await expect(scrollback(page)).toContainText('thewall.social/terms')
+    await expect(scrollback(page)).toContainText('typd.run/terms')
   })
 
   test('are named at the moment an address is asked for', async ({ page }) => {

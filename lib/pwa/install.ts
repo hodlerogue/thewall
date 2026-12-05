@@ -130,7 +130,7 @@ export async function offerInstall(): Promise<Line[]> {
      * and "it" left open what was being added to what.
      */
     return [
-      { text: 'your browser should be asking whether to install thewall — answer it there.', tone: 'faint' },
+      { text: 'your browser should be asking whether to install typd — answer it there.', tone: 'faint' },
       { text: 'nothing came up?', tone: 'faint' },
       ...ELSEWHERE,
     ]
@@ -203,8 +203,8 @@ export function suggestion(): Line[] {
   return [
     {
       text: isIOS()
-        ? 'you can keep this on your home screen — share (inside ⋯ on newer iphones), then add to home screen.'
-        : 'you can keep this on your home screen — type install.',
+        ? 'you can keep this on your home screen, which is how an iphone gets push notifications — share (inside ⋯ on newer iphones), then add to home screen.'
+        : 'you can keep this on your home screen — type install. push notifications work in the browser too: notify push on.',
       tone: 'faint',
     },
   ]

@@ -43,7 +43,7 @@ describe('what an alert says', () => {
 
   it('who replied, and where', () => {
     expect(alertFor({ ...at, authors: ['wallqa'], onYourReply: false })).toEqual({
-      title: 'thewall',
+      title: 'typd',
       body: 'wallqa replied in poker/11',
       tag: 'thewall:poker/11',
       url: '/poker/11',

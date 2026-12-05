@@ -1935,9 +1935,9 @@ export const COMMANDS: readonly Command[] = [
     // trying to get to the main page got nowhere.
     aliases: ['homescreen', 'app'],
     contexts: ALL,
-    gloss: () => 'keep this on your home screen',
+    gloss: () => 'keep this on your home screen, with push notifications',
     detail: () =>
-      'adds thewall to your home screen, so it opens full screen without the browser around it. on iphone the browser will not let a page do this, so it tells you which two taps to make instead.',
+      'adds typd to your home screen, where it opens full screen. push notifications: on android and computers they work in the browser too — type notify push on. on an iphone they need the home screen: add it, open it from there, sign in with login, then type notify push on. iphone’s browser will not let a page add itself, so it tells you which two taps to make instead.',
     insert: () => 'install',
     wrongContext: () => '',
     async run() {
@@ -2063,7 +2063,7 @@ export const COMMANDS: readonly Command[] = [
     contexts: ALL,
     gloss: () => 'replies waiting for you',
     detail: () =>
-      'shows replies to things you said, each with the address to walk to — oldest at the top, so the newest is the one nearest the prompt, shown in its thread with what is unread marked. reading them clears the count. nothing arrives unless you asked: notify on is one email a day, and notify push on is an alert on this device.',
+      'shows replies to things you said, each with the address to walk to — oldest at the top, so the newest is the one nearest the prompt, shown in its thread with what is unread marked. reading them clears the count. nothing arrives unless you asked: notify on is one email a day, and notify push on is a push notification on this device.',
     insert: () => 'mail',
     wrongContext: () => '',
     async run({ env, session, location }) {
@@ -2222,9 +2222,9 @@ export const COMMANDS: readonly Command[] = [
      * person scanning this list is much more likely to be looking for the way
      * out — and a gloss that reads as an offer hides it from them.
      */
-    gloss: () => 'the daily email and alerts, and how to stop them',
+    gloss: () => 'the daily email and push notifications, and how to stop them',
     detail: () =>
-      'one email a day, and only on days somebody answered you — a quiet week is a silent week. it is on from the moment you have an account. alerts are separate and only if you ask, on each device: notify push on. they say who answered you and where, never what, once per thread for ten minutes, and at most twenty an hour. notify off stops the email and every alert; notify email off just the email; notify push off just this device. nothing else is sent to you unless you say yes to updates from the team — see news — and your address is never shown to anybody.',
+      'one email a day, and only on days somebody answered you — a quiet week is a silent week. it is on from the moment you have an account. push notifications are separate and only if you ask, on each device: notify push on. they say who answered you and where, never what, once per thread for ten minutes, and at most twenty an hour. notify off stops the email and every push notification; notify email off just the email; notify push off just this device. nothing else is sent to you unless you say yes to updates from the team — see news — and your address is never shown to anybody.',
     insert: () => 'notify ',
     wrongContext: () => '',
     async run({ arg, env, session }) {
@@ -2245,7 +2245,7 @@ export const COMMANDS: readonly Command[] = [
       if (word === 'push off') return { lines: await turnOffHere(env) }
       if (word === 'push') {
         const lines = await deviceLines(env)
-        return { lines: lines.length ? lines : [{ text: 'alerts aren’t switched on here yet.', tone: 'faint' }] }
+        return { lines: lines.length ? lines : [{ text: 'push notifications aren’t switched on here yet.', tone: 'faint' }] }
       }
 
       // No argument is a question, not a toggle. Somebody typing `notify` to
@@ -2292,8 +2292,8 @@ export const COMMANDS: readonly Command[] = [
               { text: 'every one of them has a link that turns this off, and notify off does too.', tone: 'faint' },
             ]
           : email
-            ? [{ text: 'off. no more email; alerts, if you have them, carry on.', tone: 'accent' }]
-            : [{ text: 'off. nothing more will be sent — no email, and no alerts on any device.', tone: 'accent' }],
+            ? [{ text: 'off. no more email; push notifications, if you have them, carry on.', tone: 'accent' }]
+            : [{ text: 'off. nothing more will be sent — no email, and no push notifications on any device.', tone: 'accent' }],
       }
     },
   },
@@ -2379,7 +2379,7 @@ export const COMMANDS: readonly Command[] = [
     contexts: ALL,
     gloss: () => 'what this place is',
     detail: () =>
-      'explains what thewall is, why the whole thing is a prompt, and how the pieces fit. the short version prints here; the whole rundown is at thewall.social/about.',
+      'explains what typd is, why the whole thing is a prompt, and how the pieces fit. the short version prints here; the whole rundown is at typd.run/about.',
     insert: () => 'about',
     wrongContext: () => '',
     async run() {
@@ -2397,7 +2397,7 @@ export const COMMANDS: readonly Command[] = [
     contexts: ALL,
     gloss: () => 'what’s kept about you',
     detail: () =>
-      'what thewall holds about you, why, who else can see it, and how to have it deleted. the whole policy is at thewall.social/privacy.',
+      'what typd holds about you, why, who else can see it, and how to have it deleted. the whole policy is at typd.run/privacy.',
     insert: () => 'privacy',
     wrongContext: () => '',
     async run() {
@@ -2411,7 +2411,7 @@ export const COMMANDS: readonly Command[] = [
     contexts: ALL,
     gloss: () => 'the deal, briefly',
     detail: () =>
-      'what you agree to by using this, what not to post, and what happens if you do. the whole thing is at thewall.social/terms.',
+      'what you agree to by using this, what not to post, and what happens if you do. the whole thing is at typd.run/terms.',
     insert: () => 'terms',
     wrongContext: () => '',
     async run() {

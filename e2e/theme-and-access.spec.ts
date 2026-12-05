@@ -142,10 +142,13 @@ test('install is a command you can find, not a banner you have to dismiss', asyn
   await expect(page.getByTestId('scrollback')).not.toContainText('home screen')
 
   await type(page, 'help')
-  await expect(scrollback(page)).toContainText('install — keep this on your home screen')
+  await expect(scrollback(page)).toContainText('install — keep this on your home screen, with push notifications')
 
   await type(page, 'what install')
   await expect(scrollback(page)).toContainText('full screen')
+  // More than an icon: it is where push notifications come from, and on an iphone the only place.
+  await expect(scrollback(page)).toContainText('on android and computers they work in the browser too')
+  await expect(scrollback(page)).toContainText('on an iphone they need the home screen')
   // Chromium in the test browser has no prompt to replay, so this is the
   // fallback path — and it must still say something useful rather than nothing.
   await type(page, 'install')
@@ -168,7 +171,8 @@ test('somebody who has just arrived is told where to find out what this is', asy
 test('the rundown is a page, readable without typing anything', async ({ page }) => {
   await page.goto('/about')
 
-  await expect(page.locator('h1')).toHaveText('thewall')
+  await expect(page.getByRole('heading', { level: 1, name: 'typd' })).toBeVisible()
+  await expect(page.getByTestId('operator')).toHaveText('typd is operated by Promethean Ventures LLC.')
   await expect(page.locator('body')).toContainText('entire interface is a command prompt')
   await expect(page.locator('body')).toContainText('commons')
 
@@ -222,7 +226,7 @@ test('hints off quiets the instructions, and survives a reload', async ({ page }
   await page.reload()
   await expect(page.getByTestId('prompt-label')).toBeVisible()
   await expect(scrollback(page)).not.toContainText('type look to see what’s around you')
-  await expect(scrollback(page)).toContainText('thewall.social')
+  await expect(scrollback(page)).toContainText('typd')
 })
 
 test('and quiets nothing that was said, nor any error', async ({ page }) => {

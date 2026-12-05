@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { MARK_BLOCK, MARK_CHEVRON, MARK_GROUND, MARK_INK } from '@/lib/brand/mark'
+import { MARK_CHEVRON, MARK_CURSOR, MARK_GROUND, MARK_INK, MARK_UNDERSCORE, markSvg } from '@/lib/brand/mark'
 
 /**
  * The two icons have to stay the same mark.
@@ -18,13 +18,24 @@ const favicon = readFileSync(join(__dirname, '..', '..', 'app', 'icon.svg'), 'ut
 describe('the favicon', () => {
   it('is drawn from the shared mark', () => {
     expect(favicon).toContain(MARK_CHEVRON)
-    expect(favicon).toContain(MARK_BLOCK)
+    expect(favicon).toContain(MARK_CURSOR)
+    expect(MARK_CURSOR).toBe(MARK_UNDERSCORE)
+    // The old `>■` block cursor is gone.
+    expect(favicon).not.toContain('x="17" y="12.5"')
     expect(favicon).toContain(MARK_GROUND)
     expect(favicon).toContain(MARK_INK)
   })
 
   it('is square, and sized for a tab rather than for a page', () => {
-    expect(favicon).toContain('viewBox="0 0 32 32"')
+    // Square, and framed tighter than 32×32 so the glyph is drawn bigger at
+    // 16px — but never so tight that it cuts the glyph.
+    const box = /viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/.exec(favicon)!.slice(1).map(Number)
+    const [bx, by, bw, bh] = box
+    expect(bw).toBe(bh)
+    expect(bx).toBeLessThanOrEqual(7.81 - 1)
+    expect(by).toBeLessThanOrEqual(10.22 - 1)
+    expect(bx + bw).toBeGreaterThanOrEqual(24.44 + 1)
+    expect(by + bh).toBeGreaterThanOrEqual(21.78 + 1)
     // No width/height beyond the box would leave some browsers guessing.
     expect(favicon).toMatch(/width="32"/)
     expect(favicon).toMatch(/height="32"/)
@@ -105,3 +116,33 @@ describe('the service worker', () => {
     expect(source).not.toContain('respondWith')
   })
 })
+
+describe('the mark every large icon draws', () => {
+  const numbers = (text: string) => [...text.matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => Number(m[0]))
+
+  it('keeps the glyph and its glow inside the inner 80%, so a maskable crop never reaches it', () => {
+    // The safe zone on a 32-unit icon is 3.2 to 28.8. The glow reaches about
+    // three blur radii past the glyph.
+    const reach = 3 * 0.55
+    const xs = numbers(MARK_CHEVRON).filter((_, i) => i % 2 === 0)
+    const ys = numbers(MARK_CHEVRON).filter((_, i) => i % 2 === 1)
+    const [ux, uy, uw, uh] = numbers(MARK_UNDERSCORE)
+    expect(Math.min(...xs) - reach).toBeGreaterThanOrEqual(3.2)
+    expect(Math.min(...ys) - reach).toBeGreaterThanOrEqual(3.2)
+    expect(ux + uw + reach).toBeLessThanOrEqual(28.8)
+    expect(uy + uh + reach).toBeLessThanOrEqual(28.8)
+  })
+
+  it('runs to the edges for the home-screen and manifest icons, rounded only where asked', () => {
+    expect(markSvg({ rounded: false })).not.toContain('rx=')
+    expect(markSvg({ rounded: true })).toContain('rx="6"')
+  })
+
+  it('glows when asked, and the glow is the same glyph', () => {
+    const glowing = markSvg({ glow: true })
+    expect(glowing).toContain('feGaussianBlur')
+    expect(glowing.split(MARK_CHEVRON).length - 1).toBe(2)
+    expect(markSvg({ glow: false }).split(MARK_CHEVRON).length - 1).toBe(1)
+  })
+})
+
