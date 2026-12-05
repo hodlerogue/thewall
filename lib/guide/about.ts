@@ -224,7 +224,7 @@ export const ABOUT: readonly GuideSection[] = [
     body: [
       'The buttons above the prompt are the commands that make sense where you are standing; tapping one puts the word in rather than running it.',
       'The site prints the odd line saying what you could type next; hints off ends those.',
-      'install adds it to your home screen, where it opens without the browser around it and can alert you when somebody answers — on an iphone, the only way to get alerts.',
+      'install adds it to your home screen, where it opens without the browser around it and can send you push notifications when somebody answers — on an iphone, the only way to get them.',
     ],
   },
   {

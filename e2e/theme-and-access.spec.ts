@@ -142,12 +142,12 @@ test('install is a command you can find, not a banner you have to dismiss', asyn
   await expect(page.getByTestId('scrollback')).not.toContainText('home screen')
 
   await type(page, 'help')
-  await expect(scrollback(page)).toContainText('install — keep this on your home screen, with alerts')
+  await expect(scrollback(page)).toContainText('install — keep this on your home screen, with push notifications')
 
   await type(page, 'what install')
   await expect(scrollback(page)).toContainText('full screen')
-  // More than an icon: it is where alerts come from, and on an iphone the only place.
-  await expect(scrollback(page)).toContainText('on an iphone that is the only way to get alerts')
+  // More than an icon: it is where push notifications come from, and on an iphone the only place.
+  await expect(scrollback(page)).toContainText('on an iphone that is the only way to get them')
   // Chromium in the test browser has no prompt to replay, so this is the
   // fallback path — and it must still say something useful rather than nothing.
   await type(page, 'install')

@@ -57,7 +57,7 @@ test('shows the working prompt before it offers a way out', async ({ page }) => 
   expect(frame!.y).toBeLessThan(fold * 0.45)
 })
 
-test('says, under the last way in, that install is how you get alerts', async ({ page }) => {
+test('says, under the last way in, that install is how you get push notifications', async ({ page }) => {
   await page.goto('/hello')
   const note = page.locator('.landing-install')
   await expect(note).toContainText('Type install at the prompt')

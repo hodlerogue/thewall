@@ -154,10 +154,11 @@ export const CLOSING = 'There is a prompt waiting, and people behind it.'
 
 /**
  * Under the last way in: that `install` is more than an icon. The home-screen
- * app is where alerts can come from, and on an iphone the only place they can.
+ * app is where push notifications can come from, and on an iphone the only
+ * place they can.
  */
 export const INSTALL_NOTE =
-  'Type install at the prompt to keep typd on your home screen, with alerts when somebody answers you. On an iPhone, that’s the only way to get them.'
+  'Type install at the prompt to keep typd on your home screen, with push notifications when somebody answers you. On an iPhone, that’s the only way to get them.'
 
 /** Under the demo, once it has played itself out. */
 export const DEMO_INVITATION = 'your turn — tap a command, then press enter'

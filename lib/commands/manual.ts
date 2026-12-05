@@ -52,7 +52,7 @@ export const USAGE: Readonly<Record<string, readonly string[]>> = {
     'help <command> — the same as what <command>',
     'help all — this: every command, and how to type it',
   ],
-  install: ['install — keep this on your home screen, with alerts'],
+  install: ['install — keep this on your home screen, with push notifications'],
   theme: ['theme — the themes there are', 'theme <name> — switch: warm, black, green, light'],
   hints: ['hints — whether they are on', 'hints off — stop the little instructions', 'hints on — bring them back'],
   mail: ['mail — replies to you, and clears the count'],
