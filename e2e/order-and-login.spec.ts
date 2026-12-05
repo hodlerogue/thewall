@@ -294,8 +294,13 @@ test.describe('the daily email is a thing you switch off', () => {
     await type(page, 'say hello there')
     await type(page, 'quitter')
     await type(page, 'quitter@example.com')
+    // Each answer before the next command: the prompt runs one at a time and
+    // ignores Enter while the last is still in flight, so typing straight on
+    // after signup could drop `notify off` and leave the test reading "on".
+    await expect(scrollback(page)).toContainText('want the occasional update from the team')
 
     await type(page, 'notify off')
+    await expect(scrollback(page)).toContainText('off. nothing more will be sent')
     await type(page, 'notify')
     await expect(scrollback(page)).toContainText('off. nothing is emailed to you')
   })

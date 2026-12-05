@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ABOUT } from '@/lib/guide/about'
 import { COMMANDS } from '@/lib/commands/registry'
-import { CONTACT } from '@/lib/legal/documents'
+import { CONTACT, OPERATOR } from '@/lib/legal/documents'
 import { START } from '@/lib/shell/types'
 
 export const metadata: Metadata = {
@@ -102,6 +102,8 @@ export default function Page() {
         <Link href="/hello">the short version</Link> · <Link href="/terms">terms</Link> ·{' '}
         <Link href="/privacy">privacy</Link> · <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
       </p>
+      {/* Spelled as the legal text spells it; only terms and privacy named the company. */}
+      <p className="document-meta" data-testid="operator">typd is operated by {OPERATOR}.</p>
       <p className="document-meta">
         <Link href={START}>← go to the prompt</Link>
       </p>

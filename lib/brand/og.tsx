@@ -60,6 +60,16 @@ async function typeface(): Promise<ArrayBuffer> {
 /** How many lines fit before the footer. Beyond this the card is a wall. */
 const MAX_LINES = 9
 
+/**
+ * What a card shows of the lines the shell would print: everything but the
+ * hints. A hint is an instruction for somebody at the prompt — "reply
+ * <something> answers the post" — and nobody looking at a preview can act on
+ * it, so on a card it was only ever a line cut off at the edge.
+ */
+export function cardLines(lines: readonly Line[]): readonly Line[] {
+  return lines.filter((line) => !line.hint).slice(0, MAX_LINES)
+}
+
 export async function ogCard({
   path,
   lines,
@@ -70,7 +80,7 @@ export async function ogCard({
   lines: readonly Line[]
   footer?: string
 }) {
-  const shown = lines.slice(0, MAX_LINES)
+  const shown = cardLines(lines)
 
   return new ImageResponse(
     (
