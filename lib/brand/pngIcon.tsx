@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og'
-import { MARK_BLOCK, MARK_CHEVRON, MARK_GROUND, MARK_INK } from '@/lib/brand/mark'
+import { markSvg } from '@/lib/brand/mark'
 
 /**
  * The mark as a PNG at whatever size a manifest asks for.
@@ -14,11 +14,9 @@ import { MARK_BLOCK, MARK_CHEVRON, MARK_GROUND, MARK_INK } from '@/lib/brand/mar
  * neat X — correct-looking in the source and wrong on the screen.
  */
 export function pngIcon(size: number): ImageResponse {
-  const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="${MARK_GROUND}"/>
-  <path d="${MARK_CHEVRON}" fill="none" stroke="${MARK_INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect ${MARK_BLOCK} fill="${MARK_INK}"/>
-</svg>`
+  // Full bleed, so the same file serves `any` and `maskable`: the glyph and
+  // its glow sit inside the inner 80% that a maskable crop keeps.
+  const mark = markSvg({ rounded: false, glow: true })
 
   return new ImageResponse(
     (

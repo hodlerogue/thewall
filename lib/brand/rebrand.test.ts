@@ -63,14 +63,15 @@ describe('the new domain is the default everywhere one is needed', () => {
     expect(card).not.toMatch(/typd\.run|thewall\.social/)
   })
 
-  it('draws the preview card’s cursor from the one placeholder constant, leaving the icons alone', async () => {
+  it('draws the card, the home-screen icon and the manifest icons from one mark, with no block cursor anywhere', async () => {
     const mark = await import('@/lib/brand/mark')
-    expect(mark.CARD_CURSOR).toBe(mark.MARK_UNDERSCORE)
-    expect(read('lib/brand/og.tsx')).toContain('<rect ${CARD_CURSOR}')
-    for (const icon of ['app/apple-icon.tsx', 'lib/brand/pngIcon.tsx']) {
-      expect(read(icon), icon).toContain('MARK_BLOCK')
-      expect(read(icon), icon).not.toContain('CARD_CURSOR')
+    expect(mark.CARD_CURSOR).toBe(mark.MARK_CURSOR)
+    expect(mark.MARK_CURSOR).toBe(mark.MARK_UNDERSCORE)
+    for (const file of ['lib/brand/og.tsx', 'app/apple-icon.tsx', 'lib/brand/pngIcon.tsx']) {
+      expect(read(file), file).toContain('markSvg(')
+      expect(read(file), file).not.toMatch(/MARK_BLOCK|MARK_CHEVRON|<rect \$\{/)
     }
+    expect(Object.keys(mark)).not.toContain('MARK_BLOCK')
   })
 
   it('in what a phone keeps on its home screen', async () => {

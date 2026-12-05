@@ -1,40 +1,67 @@
 /**
- * The mark, as the four values both icons are drawn from.
+ * The mark: `>_`, a prompt waiting for you to type. Icon A, as approved.
  *
- * A prompt with the cursor sitting in it: a chevron and a block. Designed for
- * 16px first, which is the only size that really matters — a tab favicon is
- * smaller than most punctuation, so it has to be two shapes rather than a
- * picture. Anything with a wall, bricks or lettering turns to mud there.
+ * One drawing, used everywhere a mark appears: the favicon (`app/icon.svg`,
+ * a static file that must contain these exact values — `mark.test.ts` checks),
+ * the home-screen icon, the manifest icons and the link-preview cards. They
+ * cannot drift because they are this, not copies of it.
  *
- * These live here rather than being written twice because there are two icons
- * and they must not drift: `app/icon.svg` is a static file (browsers prefer an
- * SVG favicon, and it is a few hundred bytes), while `app/apple-icon.tsx`
- * rasterises to PNG because iOS will not take an SVG. `lib/brand/mark.test.ts`
- * asserts the static file still uses these exact values.
+ * Traced from the approved 1024 artwork onto a 32×32 viewBox: a filled chevron
+ * with square ends, and an underscore below and to the right of its point. The
+ * glyph spans x 7.8–24.4 and y 10.2–21.8, inside the inner 80% a maskable icon
+ * keeps, so Android's crop never reaches it.
  *
- * The colours are `warm` from lib/shell/themes.ts — the default palette, and
- * deliberately fixed rather than theme-aware. A favicon is chrome, not content:
- * it sits in a tab beside other tabs, and its whole job is to be the same shape
- * every time so the tab is findable at a glance.
+ * Designed for 16px first, which is the size that decides it: a tab favicon is
+ * smaller than most punctuation, so it is two shapes and nothing else. The
+ * glow is for the large icons; at 16px a blur is only mud, so the favicon has
+ * none.
+ *
+ * Fixed colours, not theme-aware: a favicon is chrome, not content, and its
+ * one job is to look the same every time.
  */
 
+/** The ground: the flat colour, and the soft radial falloff the large icons use. */
 export const MARK_GROUND = '#14100c'
-export const MARK_INK = '#e8a05c'
+export const MARK_GROUND_CENTRE = '#171009'
+export const MARK_GROUND_EDGE = '#0d0b08'
 
-/** The `>` of a prompt, on a 32×32 viewBox. */
-export const MARK_CHEVRON = 'M8 11 L13 16 L8 21'
+/** The amber of the approved art. */
+export const MARK_INK = '#f99f3c'
 
-/** The block cursor waiting after it. */
-export const MARK_BLOCK = 'x="17" y="12.5" width="7" height="7.5" rx="1"'
+/** The `>`, filled, on a 32×32 viewBox. */
+export const MARK_CHEVRON = 'M7.81 10.22 L14.81 13.47 L14.81 15.44 L7.81 18.72 L7.81 16.91 L13.44 14.47 L7.81 12.03 Z'
 
-/** An underscore cursor: `>_` rather than `>■`. */
-export const MARK_UNDERSCORE = 'x="16" y="19" width="9" height="2.5" rx="1"'
+/** The `_`, as rect attributes on the same viewBox. */
+export const MARK_UNDERSCORE = 'x="16.94" y="20" width="7.5" height="1.78"'
+
+/** The cursor every mark draws. Changing the cursor is this one line. */
+export const MARK_CURSOR = MARK_UNDERSCORE
+
+/** The link-preview cards draw the same cursor as every icon. */
+export const CARD_CURSOR = MARK_CURSOR
 
 /**
- * The cursor the link-preview cards draw, and only they.
+ * The mark as SVG source, for anything that rasterises it.
  *
- * A placeholder while a new icon is chosen: the favicon, the apple icon and
- * the manifest icons keep `MARK_BLOCK` until then. Swapping the cards to the
- * final pick is this one line.
+ * `rounded` gives the ground rounded corners, for the card and the favicon;
+ * the home-screen and manifest icons run it to the edges, because iOS and
+ * Android apply their own masks and ignore transparency. `glow` draws a
+ * blurred copy of the glyph behind it, the soft halo of the approved art.
  */
-export const CARD_CURSOR = MARK_UNDERSCORE
+export function markSvg({ rounded = false, glow = true }: { rounded?: boolean; glow?: boolean } = {}): string {
+  const glyph = `<path d="${MARK_CHEVRON}"/><rect ${MARK_CURSOR}/>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <radialGradient id="ground" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="${MARK_GROUND_CENTRE}"/>
+      <stop offset="100%" stop-color="${MARK_GROUND_EDGE}"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="0.55"/>
+    </filter>
+  </defs>
+  <rect width="32" height="32"${rounded ? ' rx="6"' : ''} fill="url(#ground)"/>
+  ${glow ? `<g fill="${MARK_INK}" opacity="0.55" filter="url(#glow)">${glyph}</g>` : ''}
+  <g fill="${MARK_INK}">${glyph}</g>
+</svg>`
+}

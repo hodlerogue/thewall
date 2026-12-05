@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
-import { CARD_CURSOR, MARK_CHEVRON, MARK_GROUND, MARK_INK } from '@/lib/brand/mark'
+import { markSvg } from '@/lib/brand/mark'
 import { canonicalHost } from '@/lib/seo/site'
 import { THEMES } from '@/lib/shell/themes'
 import type { Line, Tone } from '@/lib/shell/types'
@@ -38,11 +38,8 @@ const COLOURS: Record<Tone, string> = {
 /** §3.2 — depth is indentation, the same step the shell uses. */
 const STEP = 26
 
-const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="${MARK_GROUND}"/>
-  <path d="${MARK_CHEVRON}" fill="none" stroke="${MARK_INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect ${CARD_CURSOR} fill="${MARK_INK}"/>
-</svg>`
+// The same mark as every icon, on a rounded ground. See lib/brand/mark.ts.
+const MARK = markSvg({ rounded: true })
 
 /**
  * Vendored and subset to 17K rather than fetched at build time.
