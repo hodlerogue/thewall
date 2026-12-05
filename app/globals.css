@@ -725,32 +725,41 @@ html:not([data-js]) .boot-frame {
  * it is set by the width it actually has, starting at 380px.
  */
 .landing-headline {
-  font-size: clamp(30px, 8.4vw, 52px);
+  /* A step above the logo over it at every width: 46.8px against 39px at
+     390, 64px against 56px on a desktop. */
+  font-size: clamp(44px, 12vw, 64px);
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.02em;
-  margin: 10px 0 0;
+  /* The logo above carries the gap, so nothing is added here. */
+  margin: 0;
   color: var(--fg);
   text-wrap: balance;
 }
 
 .landing-mark {
-  margin: 0;
-  /* Readable as a name rather than a caption, and still well short of the
-     headline under it, which is the hero here. */
-  font-size: clamp(17px, 4.6vw, 20px);
+  /* The logo: `>_ typd`, set like the /about wordmark — bold, amber, with the
+     icon's glow. Big enough to read as a logo, and a step under the headline
+     so the sentence is still the hero: 39px against 46.8px at 390, 56px
+     against 64px on a desktop. The gap below keeps the two from crowding. */
+  margin: 0 0 clamp(14px, 3.2vw, 22px);
+  font-size: clamp(36px, 10vw, 56px);
   font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   color: var(--accent);
-  letter-spacing: 0.02em;
+  text-shadow: 0 0 0.3em color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .landing-chevron {
   color: var(--accent);
-  text-shadow: 0 0 0.35em color-mix(in srgb, var(--accent) 45%, transparent);
+  letter-spacing: -0.08em;
 }
 
 .landing-sub {
-  margin: 14px 0 22px;
+  /* Tighter than it was, so the live demo still starts in the top 45% of a
+     380×740 phone under the larger logo and headline. */
+  margin: 10px 0 16px;
   max-width: var(--prose);
   color: var(--fg-dim);
   font-size: clamp(15px, 4vw, 17px);
