@@ -203,8 +203,8 @@ export function suggestion(): Line[] {
   return [
     {
       text: isIOS()
-        ? 'you can keep this on your home screen — share (inside ⋯ on newer iphones), then add to home screen.'
-        : 'you can keep this on your home screen — type install.',
+        ? 'you can keep this on your home screen, with alerts — share (inside ⋯ on newer iphones), then add to home screen.'
+        : 'you can keep this on your home screen, with alerts — type install.',
       tone: 'faint',
     },
   ]

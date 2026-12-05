@@ -1935,9 +1935,9 @@ export const COMMANDS: readonly Command[] = [
     // trying to get to the main page got nowhere.
     aliases: ['homescreen', 'app'],
     contexts: ALL,
-    gloss: () => 'keep this on your home screen',
+    gloss: () => 'keep this on your home screen, with alerts',
     detail: () =>
-      'adds typd to your home screen, so it opens full screen without the browser around it. on iphone the browser will not let a page do this, so it tells you which two taps to make instead.',
+      'adds typd to your home screen, where it opens full screen and can alert you when somebody answers. on an iphone that is the only way to get alerts: open it from there, sign in with login, then type notify push on. iphone’s browser will not let a page add itself, so it tells you which two taps to make instead.',
     insert: () => 'install',
     wrongContext: () => '',
     async run() {
