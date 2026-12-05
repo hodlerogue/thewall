@@ -106,7 +106,7 @@ describe('the offer', () => {
   it('comes after something that can be answered', async () => {
     const { run } = site()
     const out = text((await run('say hello', MUSIC)).lines)
-    expect(out).toContain('want an alert on this device when somebody answers you? y or n.')
+    expect(out).toContain('want a push notification on this device when somebody answers you? y or n.')
   })
 
   it('never after commons, where nothing can be answered', async () => {
@@ -153,7 +153,7 @@ describe('the offer', () => {
     const pending = run('y', MUSIC)
     // Synchronously, from the key press: Safari will not show the question later.
     expect(requestPermission).toHaveBeenCalledTimes(1)
-    expect(text((await pending).lines)).toContain('alerts are on for this device.')
+    expect(text((await pending).lines)).toContain('push notifications are on for this device.')
     expect(calls).toContain('subscribe')
   })
 
@@ -187,7 +187,7 @@ describe('notify, for alerts', () => {
     await run('notify', MUSIC) // learns whether alerts exist, as boot does
     const pending = run('notify push on', MUSIC)
     expect(requestPermission).toHaveBeenCalledTimes(1)
-    expect(text((await pending).lines)).toContain('alerts are on for this device.')
+    expect(text((await pending).lines)).toContain('push notifications are on for this device.')
   })
 
   it('says when the browser has been told no', async () => {
@@ -204,7 +204,7 @@ describe('notify, for alerts', () => {
   it('notify push off is this device only', async () => {
     const { run, calls } = site()
     current = subscription
-    expect(text((await run('notify push off', MUSIC)).lines)).toContain('alerts are off for this device.')
+    expect(text((await run('notify push off', MUSIC)).lines)).toContain('push notifications are off for this device.')
     expect(calls).toEqual(['unsubscribe'])
     expect(subscription.unsubscribe).toHaveBeenCalled()
   })
@@ -214,7 +214,7 @@ describe('notify, for alerts', () => {
     await first.run('notify email off', MUSIC)
     expect(first.calls).not.toContain('everywhere')
     const second = site()
-    expect(text((await second.run('notify off', MUSIC)).lines)).toContain('no alerts on any device')
+    expect(text((await second.run('notify off', MUSIC)).lines)).toContain('no push notifications on any device')
     expect(second.calls).toContain('everywhere')
   })
 
@@ -228,7 +228,7 @@ describe('notify, for alerts', () => {
   it('notify reports this device', async () => {
     const { run } = site({ verified: true, devices: 2, thisDevice: true })
     const out = text((await run('notify', MUSIC)).lines)
-    expect(out).toContain('alerts: on for this device')
+    expect(out).toContain('push notifications: on for this device')
     expect(out).toContain('and on 1 other device.')
   })
 })
@@ -264,14 +264,14 @@ describe('y, when the browser will not give alerts', () => {
     const out = await offered('denied')
     expect(out).toContain('your browser is blocking notifications for typd.run, so it won’t ask.')
     expect(out).toContain('click the icon left of the address and set notifications to allow. then type notify push on.')
-    expect(out).not.toMatch(/no alerts, then|asks again/)
+    expect(out).not.toMatch(/no push notifications, then|asks again/)
   })
 
   it('no answer says so, and where to look if it never asked', async () => {
     const out = await offered('default')
-    expect(out).toContain('the browser gave no answer, so alerts are still off.')
+    expect(out).toContain('the browser gave no answer, so push notifications are still off.')
     expect(out).toContain('if it didn’t ask, it’s holding notifications back for this site.')
-    expect(out).not.toMatch(/no alerts, then|asks again/)
+    expect(out).not.toMatch(/no push notifications, then|asks again/)
   })
 
   it('names where the switch is on android', async () => {
@@ -287,7 +287,7 @@ describe('y, when the browser will not give alerts', () => {
   it('n is still just no', async () => {
     const { run } = site()
     await run('say hello', MUSIC)
-    expect(text((await run('n', MUSIC)).lines)).toBe('no alerts, then. notify push on, if you change your mind.')
+    expect(text((await run('n', MUSIC)).lines)).toBe('no push notifications, then. notify push on, if you change your mind.')
   })
 })
 
@@ -299,13 +299,13 @@ describe('notify push on, when alerts cannot exist here', () => {
 
   it('an iphone app too old for alerts is told which version', async () => {
     browser({ ua: IPHONE, capable: false, standalone: true })
-    expect(text((await site().run('notify push on', MUSIC)).lines)).toBe('alerts on an iphone need ios 16.4 or later.')
+    expect(text((await site().run('notify push on', MUSIC)).lines)).toBe('push notifications on an iphone need ios 16.4 or later.')
   })
 
   it('another browser is told which ones can', async () => {
     browser({ capable: false })
     expect(text((await site().run('notify push on', MUSIC)).lines)).toBe(
-      'this browser can’t show alerts. a current chrome, edge, firefox or safari can.',
+      'this browser can’t show push notifications. a current chrome, edge, firefox or safari can.',
     )
   })
 })
@@ -314,7 +314,7 @@ describe('notify, when this browser blocks alerts', () => {
   it('says blocked, and where to allow them', async () => {
     browser({ ua: DESKTOP, permission: 'denied' })
     const out = text((await site().run('notify', MUSIC)).lines)
-    expect(out).toContain('alerts: blocked by this browser for typd.run.')
+    expect(out).toContain('push notifications: blocked by this browser for typd.run.')
     expect(out).toContain('to allow them: click the icon left of the address and set notifications to allow. then type notify push on.')
     expect(out).not.toContain('notify push on asks')
   })

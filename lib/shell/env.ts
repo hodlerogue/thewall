@@ -591,7 +591,7 @@ export function fixtureEnv(
       return null
     },
     async pushSubscribe() {
-      return { ok: false as const, reason: 'alerts aren’t switched on here yet.' }
+      return { ok: false as const, reason: 'push notifications aren’t switched on here yet.' }
     },
     async pushUnsubscribe() {},
     async pushOffEverywhere() {},

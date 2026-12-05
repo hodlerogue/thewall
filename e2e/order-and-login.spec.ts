@@ -323,7 +323,7 @@ test.describe('the daily email is a thing you switch off', () => {
     // Glossed for the way out, not the way in. It is on, so somebody scanning
     // this list is far likelier to be looking for how to stop it, and a gloss
     // that reads as an offer hides that from them.
-    await expect(scrollback(page)).toContainText('notify — the daily email and alerts, and how to stop them')
+    await expect(scrollback(page)).toContainText('notify — the daily email and push notifications, and how to stop them')
   })
 
   test('a guest is told there is nowhere to send anything', async ({ page }) => {

@@ -12,7 +12,7 @@ these fail silently — the site keeps loading and one feature is quietly dead.
 ## 1. The database
 
 Your project was set up when there were three migrations. There are now
-thirty-six. What the rest add: the column-scoped grants that close two console
+thirty-seven. What the rest add: the column-scoped grants that close two console
 bypasses, mail, the kill switch, rename, erasure, walls, rooms people make, the
 feed, three more rooms, the daily email, rooms that grew out of a room, that
 email being on by default, never mailing an address that cannot receive, a
@@ -28,12 +28,15 @@ lobby (`20261022000000`; until it lands they stay listed and nothing breaks),
 `older` on somebody's page and `find --limit` up to 100 (`20261023000000`; until
 it lands `older` there says it isn't switched on and everything else works),
 direct answers to your replies counted as mail (`20261110000000`),
-alerts on your phone (`20261110010000`; until it lands, and until
+push notifications on your phone (`20261110010000`; until it lands, and until
 `VAPID_PRIVATE_KEY` is set, nobody is offered them — see 2b),
-alerts that say who answered (`20261201000000`; until it lands they say
-"one reply is waiting"),
+push notifications that say who answered (`20261201000000`; until it lands
+they say "one reply is waiting"),
 team updates, opt-in (`20261201010000`; until it lands `news` says it isn't
 switched on and signup doesn't ask — nothing sends updates yet, see 2c),
+"push notifications" rather than "alerts" in the three messages the database
+gives when it refuses one (`20261205000000`; wording only — until it lands
+those three still say "alerts", and either order with the deploy is fine),
 and the grant sweep below. **None of their features work until they are applied**, and none of
 them fail at build time — they fail in somebody's browser.
 
@@ -104,7 +107,7 @@ This is safe to run repeatedly now. On its first run against an existing project
 it probes for each migration, records the ones already there, and applies only
 the rest — nothing runs twice and nothing is skipped.
 
-**Worked when:** `db-check.sh` shows all thirty-six as `applied`, every room has
+**Worked when:** `db-check.sh` shows all thirty-seven as `applied`, every room has
 something in the last two columns, and the anon role reads all five objects.
 
 ### Reports and the admin dashboard
@@ -180,12 +183,12 @@ it is two `update`s and safe to re-run.
 | `RESEND_API_KEY` | from Resend | leave blank and keys go to the server log instead |
 | `MAIL_FROM` | `typd <key@typd.run>` | must be a verified domain at Resend. Unset, it defaults to this — so keep it on an already-verified address until typd.run is |
 | `DIGEST_SECRET` | a long random string | leave it unset and the daily email route is **off**, not open |
-| `VAPID_PRIVATE_KEY` | the private half of the alert keys | **server only**. Unset, alerts are off and never offered |
+| `VAPID_PRIVATE_KEY` | the private half of the push notification keys | **server only**. Unset, push notifications are off and never offered |
 | `VAPID_SUBJECT` | optional, `mailto:you@...` | who push services can contact; defaults to the contact address |
 
-The public half of the alert keys, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, is in
+The public half of the push notification keys, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, is in
 `netlify.toml`, not here, so previews have it too. The two halves must be a pair;
-replacing them stops every device's alerts until each asks again.
+replacing them stops every device's push notifications until each asks again.
 
 `NEXT_PUBLIC_*` values are compiled into the browser bundle **at build time**.
 Adding one changes nothing until you redeploy. Set them first, then deploy.
@@ -246,9 +249,9 @@ site, and `401` without the header.
 
 ---
 
-## 2b. Alerts
+## 2b. Push notifications
 
-Three things, in this order, and alerts stay off until all three are done.
+Three things, in this order, and push notifications stay off until all three are done.
 
 1. `VAPID_PRIVATE_KEY` in Netlify (section 2), and a deploy after it.
 2. The migration `20261110010000_push.sql`. It also enables `pg_net`, which the
@@ -266,9 +269,9 @@ update public.push_settings set kick_url = 'https://typd.run/api/push/kick';
 backstop, since `pg_net` does not retry.
 
 **Worked when:** `curl -s https://typd.run/api/push/status` answers
-`{"ready":true}`, a verified account is asked "want an alert…" after saying
-something in a room, and a reply from a second account shows an alert within a
-few seconds. On an iPhone that needs iOS 16.4 or later and the site on the home
+`{"ready":true}`, a verified account is asked "want a push notification…" after
+saying something in a room, and a reply from a second account shows a push
+notification within a few seconds. On an iPhone that needs iOS 16.4 or later and the site on the home
 screen.
 
 ---
@@ -320,9 +323,9 @@ done by the code.
    Keys are verified by this site's own `/auth/callback` (`verifyOtp` with the
    token from the link), so the allow-list is not on the critical path, but the
    two should agree.
-6. **Alerts:** `update public.push_settings set kick_url = 'https://typd.run/api/push/kick';`
+6. **Push notifications:** `update public.push_settings set kick_url = 'https://typd.run/api/push/kick';`
    The old address answers with a redirect and `pg_net` does not follow one, so
-   until this is changed only the hourly backstop sends alerts.
+   until this is changed only the hourly backstop sends them.
 
 **What carries over, and what does not.**
 
@@ -335,12 +338,13 @@ done by the code.
 - **Theme and hints do not** either — they are in the browser's storage for the
   old domain, which typd.run cannot read. The keys keep their names so nothing
   is lost for anybody still on the old one.
-- **Alerts keep arriving** on devices that turned them on at thewall.social: a
+- **Push notifications keep arriving** on devices that turned them on at thewall.social: a
   push subscription is addressed to the push service, not to this site, and the
   old domain's worker still shows it. Tapping one opens the old address, which
   redirects. But typd.run cannot see that subscription, so `notify` there says
-  alerts are off, and saying yes again gives that browser a second one —
-  **duplicate alerts on that device** until the old one is pruned.
+  push notifications are off, and saying yes again gives that browser a second
+  one — **duplicate push notifications on that device** until the old one is
+  pruned.
 - **Home-screen apps installed from thewall.social** open the old address,
   which redirects off-origin into an in-app browser view, signed out. Remove the
   old icon and add typd.run again.
@@ -353,9 +357,12 @@ done by the code.
 
 **What to tell people** (a commons post): thewall is now typd, at typd.run; old
 links still work; you will need to `login` again there; if you added it to your
-home screen, remove the old icon and add typd.run; if you had alerts on, open
-typd.run and type `notify push on` — and expect a doubled alert or two until
-the old ones are cleared out.
+home screen, remove the old icon and add typd.run; if you had push
+notifications on, open typd.run and type `notify push on` — and expect a
+doubled notification or two until the old ones are cleared out. And, because
+the privacy policy and terms are re-dated for it: the site now says "push
+notifications" where it said "alerts". That is wording only — nothing changes
+about what is sent, to whom, or what is kept.
 
 ---
 

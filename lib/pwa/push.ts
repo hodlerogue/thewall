@@ -99,11 +99,11 @@ function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
   return bytes
 }
 
-const NOT_YET: Line[] = [{ text: 'alerts aren’t switched on here yet.', tone: 'faint' }]
+const NOT_YET: Line[] = [{ text: 'push notifications aren’t switched on here yet.', tone: 'faint' }]
 
 const HOME_SCREEN: Line[] = [
   {
-    text: 'on an iphone, alerts need this on your home screen first (ios 16.4 or later):',
+    text: 'on an iphone, push notifications need this on your home screen first (ios 16.4 or later):',
     tone: 'faint',
   },
   {
@@ -140,7 +140,7 @@ function blocked(): Line[] {
  */
 function unanswered(): Line[] {
   return [
-    { text: 'the browser gave no answer, so alerts are still off.', tone: 'faint' },
+    { text: 'the browser gave no answer, so push notifications are still off.', tone: 'faint' },
     {
       text: `if it didn’t ask, it’s holding notifications back for this site. to allow them: ${howToAllow()}. then type notify push on.`,
       tone: 'faint',
@@ -151,8 +151,8 @@ function unanswered(): Line[] {
 /** A browser that cannot have alerts at all, said for the one case with a fix. */
 function cannot(): Line[] {
   return isIOS()
-    ? [{ text: 'alerts on an iphone need ios 16.4 or later.', tone: 'faint' }]
-    : [{ text: 'this browser can’t show alerts. a current chrome, edge, firefox or safari can.', tone: 'faint' }]
+    ? [{ text: 'push notifications on an iphone need ios 16.4 or later.', tone: 'faint' }]
+    : [{ text: 'this browser can’t show push notifications. a current chrome, edge, firefox or safari can.', tone: 'faint' }]
 }
 
 /**
@@ -180,7 +180,7 @@ export async function turnOn(env: Env): Promise<Line[]> {
   if (permission !== 'granted') return unanswered()
 
   const worker = await registration()
-  if (!worker) return [{ text: 'couldn’t set up alerts in this browser just now. try again in a moment.', tone: 'error' }]
+  if (!worker) return [{ text: 'couldn’t set up push notifications in this browser just now. try again in a moment.', tone: 'error' }]
 
   let subscription = await worker.pushManager.getSubscription()
   subscription ??= await worker.pushManager.subscribe({
@@ -199,10 +199,10 @@ export async function turnOn(env: Env): Promise<Line[]> {
   }
 
   return [
-    { text: 'alerts are on for this device.', tone: 'accent' },
+    { text: 'push notifications are on for this device.', tone: 'accent' },
     { text: 'they say who answered and where, never what. notify push off stops them.', tone: 'faint' },
     ...(result.replaced
-      ? [{ text: 'that made six devices, so the one used longest ago stopped getting alerts.', tone: 'faint' as const }]
+      ? [{ text: 'that made six devices, so the one used longest ago stopped getting notifications.', tone: 'faint' as const }]
       : []),
   ]
 }
@@ -210,10 +210,10 @@ export async function turnOn(env: Env): Promise<Line[]> {
 /** Off for this device only. */
 export async function turnOffHere(env: Env): Promise<Line[]> {
   const subscription = await thisDevice()
-  if (!subscription) return [{ text: 'alerts weren’t on for this device.', tone: 'faint' }]
+  if (!subscription) return [{ text: 'push notifications weren’t on for this device.', tone: 'faint' }]
   await env.pushUnsubscribe(subscription.endpoint)
   await subscription.unsubscribe().catch(() => false)
-  return [{ text: 'alerts are off for this device.', tone: 'accent' }]
+  return [{ text: 'push notifications are off for this device.', tone: 'accent' }]
 }
 
 /** `notify off`: every device, and this one's browser side too. */
@@ -243,11 +243,11 @@ export async function deviceLines(env: Env): Promise<Line[]> {
   if (!(await probe())) return []
   // Only an iphone has an answer worth giving; other browsers that cannot have
   // alerts are not told about them.
-  if (where === 'none') return isIOS() ? [{ text: 'alerts: this iphone needs ios 16.4 or later.', tone: 'faint' }] : []
-  if (where === 'home-screen') return [{ text: 'alerts: on an iphone, add this to your home screen first.', tone: 'faint' }]
+  if (where === 'none') return isIOS() ? [{ text: 'push notifications: this iphone needs ios 16.4 or later.', tone: 'faint' }] : []
+  if (where === 'home-screen') return [{ text: 'push notifications: on an iphone, add this to your home screen first.', tone: 'faint' }]
   if (Notification.permission === 'denied') {
     return [
-      { text: 'alerts: blocked by this browser for typd.run.', tone: 'faint' },
+      { text: 'push notifications: blocked by this browser for typd.run.', tone: 'faint' },
       { text: `to allow them: ${howToAllow()}. then type notify push on.`, tone: 'faint' },
     ]
   }
@@ -257,8 +257,8 @@ export async function deviceLines(env: Env): Promise<Line[]> {
   const others = state.devices - (state.thisDevice ? 1 : 0)
   return [
     state.thisDevice
-      ? { text: 'alerts: on for this device. notify push off stops them here.', tone: 'faint' }
-      : { text: 'alerts: off for this device. notify push on asks.', tone: 'faint' },
+      ? { text: 'push notifications: on for this device. notify push off stops them here.', tone: 'faint' }
+      : { text: 'push notifications: off for this device. notify push on asks.', tone: 'faint' },
     ...(others > 0
       ? [{ text: `and on ${others} other ${others === 1 ? 'device' : 'devices'}.`, tone: 'faint' as const }]
       : []),
@@ -293,16 +293,16 @@ export async function offerAfterSaying(env: Env, session: Session): Promise<Line
   if (state.thisDevice) return []
 
   if (where === 'home-screen') {
-    return [{ text: '' }, { text: 'want an alert when somebody answers you?', tone: 'accent' }, ...HOME_SCREEN]
+    return [{ text: '' }, { text: 'want a push notification when somebody answers you?', tone: 'accent' }, ...HOME_SCREEN]
   }
 
   session.offer(
     () => turnOn(env),
-    () => [{ text: 'no alerts, then. notify push on, if you change your mind.', tone: 'faint' }],
+    () => [{ text: 'no push notifications, then. notify push on, if you change your mind.', tone: 'faint' }],
   )
   return [
     { text: '' },
-    { text: 'want an alert on this device when somebody answers you? y or n.', tone: 'accent' },
+    { text: 'want a push notification on this device when somebody answers you? y or n.', tone: 'accent' },
     { text: 'it says who and where, never what. anything else you type just carries on.', tone: 'faint' },
   ]
 }

@@ -65,11 +65,11 @@ At most one email a day, and only on days somebody replied to you. Type
 `notify off` to stop them — every one also has a link at the bottom that does
 the same.
 
-Alerts on your phone are separate, and only if you say yes when asked (or type
+Push notifications on your phone are separate, and only if you say yes when asked (or type
 `notify push on`). They say who answered you and where, never what they said. On an
 iPhone they need iOS 16.4 or later and the site added to your home screen first.
 `notify push off` stops them on that device; `notify off` stops the email and
-every alert.
+every push notification.
 
 Updates from the team come only if you say yes — signup asks once, or type
 `news on` any time. `news off` stops them, and so does the link at the bottom of

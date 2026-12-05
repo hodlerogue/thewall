@@ -57,13 +57,13 @@ export const USAGE: Readonly<Record<string, readonly string[]>> = {
   hints: ['hints — whether they are on', 'hints off — stop the little instructions', 'hints on — bring them back'],
   mail: ['mail — replies to you, and clears the count'],
   notify: [
-    'notify — what is on: the daily email, and alerts on this device',
-    'notify off — stop the email and every alert',
+    'notify — what is on: the daily email, and push notifications on this device',
+    'notify off — stop the email and every push notification',
     'notify on — the email again',
     'notify email off — just the email',
     'notify email on — the email again',
-    'notify push on — alerts on this device',
-    'notify push off — no alerts on this device',
+    'notify push on — push notifications on this device',
+    'notify push off — no push notifications on this device',
   ],
   news: [
     'news — whether updates from the team are on',

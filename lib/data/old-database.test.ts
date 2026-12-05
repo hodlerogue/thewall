@@ -182,7 +182,7 @@ describe('alerts, before their migration', () => {
     expect(await env.pushState('https://fcm.googleapis.com/fcm/send/x')).toBeNull()
     expect(await env.pushSubscribe({ endpoint: 'https://fcm.googleapis.com/fcm/send/x', key: 'k', auth: 'a' })).toEqual({
       ok: false,
-      reason: 'alerts aren’t switched on here yet.',
+      reason: 'push notifications aren’t switched on here yet.',
     })
   })
 
@@ -198,7 +198,7 @@ describe('alerts, before their migration', () => {
     const { client } = oldDatabase()
     const run = createRunner(supabaseEnv(client), ['commons'], new Session({} as SignupApi, {} as Writer, 'marisol'))
     const out = text((await run('notify', {})).lines)
-    expect(out).not.toMatch(/alerts/)
+    expect(out).not.toMatch(/push notifications|alerts/)
   })
 })
 

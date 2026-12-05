@@ -111,7 +111,7 @@ describe('the privacy policy', () => {
       'ip address',
       'rooms you opened',
       'when you agreed to the terms',
-      'alerts',
+      'push notifications',
     ]) {
       expect(full, held).toContain(held)
     }
@@ -165,7 +165,7 @@ describe('the terms', () => {
     const account = TERMS.sections.find((s) => s.heading === 'Your account')!.body.join(' ')
     expect(account).toContain('your sign-in key when you ask for one')
     expect(account).toContain('one summary a day on days somebody answered you, which notify off stops')
-    expect(account).toContain('Alerts on a device come only if you allow them there, and notify push off stops them')
+    expect(account).toContain('Push notifications on a device come only if you allow them there, and notify push off stops them')
     expect(account).toContain('Updates from the team are sent only if you said yes — when signup asks, or with news on')
     expect(account).toContain('news off, or the link at the bottom of any of them, stops them')
     expect(account).toContain('Nothing else is sent to you.')

@@ -15,7 +15,7 @@
  */
 
 export const CONTACT = 'hello@thewall.social'
-export const LAST_UPDATED = '4 December 2026'
+export const LAST_UPDATED = '5 December 2026'
 
 export interface Jurisdiction {
   /** e.g. "the State of California", "Ontario", "Ireland". */
@@ -130,7 +130,7 @@ export const PRIVACY: Document = {
         'Your name. Public — it appears on everything you post, and at typd.run/~yourname.',
         'Your email address. Never public, never shown to other users, never sold, and never used for marketing — with one exception, the occasional update from the team, sent only if you said yes to it. It is used to send you a sign-in link, because there are no passwords here — and one summary a day of replies waiting for you, which is on from the moment you have an account and off the moment you type notify off.',
       'Whether you get that daily summary, and when the last one was sent. Not public, and held apart from the rest of your account so that neither the setting nor the unsubscribe link that goes with it is readable by anybody but the server. It is on from the moment you have an account and off the moment you type notify off. Nothing is sent to an address until somebody has followed a key that arrived in it, no summary is ever sent on a day when nobody answered you, and every one of them carries a link that stops it without signing in.',
-        'If you allow alerts on a device: the address your browser gives us to reach that device, the two keys that encrypt what is sent to it, when you turned them on and when you last used it — up to five devices. And, for a day, which threads you were alerted about and when, so a burst of replies is one alert. Not public, and readable by nobody but the server.',
+        'If you allow push notifications on a device: the address your browser gives us to reach that device, the two keys that encrypt what is sent to it, when you turned them on and when you last used it — up to five devices. And, for a day, which threads you were sent a push notification about and when, so a burst of replies is one notification. Not public, and readable by nobody but the server.',
         'Whether you said yes to the occasional update from the team, when, and how — when signup asked, or with news on — and when you last turned them off. Not public. Nothing is recorded as a yes unless you typed yes.',
         'What you post and reply. Public, along with the time you posted it.',
         'When you signed up, when you last read your mail, and when your current name was taken.',
@@ -148,9 +148,9 @@ export const PRIVACY: Document = {
         'Which rooms you opened: our legitimate interest in enforcing a limit that keeps the place usable, and in being able to answer for a room if somebody complains about one.',
         'Your agreement to the terms: our legal obligation to be able to show what was agreed, and our legitimate interest in not having to guess later.',
         'The signup IP hash: our legitimate interest in not being overrun by automated accounts. It is the least identifying thing that answers the question, and it is short-lived.',
-        'Alerts: your consent, given on the device when you said yes. notify push off withdraws it for that device, notify off for all of them, and so does turning alerts off in the browser.',
+        'Push notifications: your consent, given on the device when you said yes. notify push off withdraws it for that device, notify off for all of them, and so does turning notifications off in the browser.',
         'Updates from the team: your consent, given when you typed yes at signup or news on. news off, or the link at the bottom of any update, withdraws it.',
-        'Apart from alerts and updates from the team we do not rely on consent, which means there is nothing to withdraw — if you want out, deletion is the lever, and it is below.',
+        'Apart from push notifications and updates from the team we do not rely on consent, which means there is nothing to withdraw — if you want out, deletion is the lever, and it is below.',
       ],
     },
     {
@@ -162,7 +162,7 @@ export const PRIVACY: Document = {
         'A room you opened outlives your account. When you are erased the link between you and it is removed, and the room stays — by then the conversations in it belong to everybody who turned up, and taking it down would delete their words to satisfy a request that was never about them.',
         'Signup rate-limit hashes are kept for one hour.',
         'Whether and when you said yes to updates from the team is kept with your account, and deleted with it.',
-        'A device stays signed up for alerts until you turn them off, log out on it, or the browser tells us it has stopped accepting them. The record of which threads you were alerted about is deleted after a day.',
+        'A device stays signed up for push notifications until you turn them off, log out on it, or the browser tells us it has stopped accepting them. The record of which threads you were sent a push notification about is deleted after a day.',
         'Previously used names are kept for 90 days, then stop being consulted; they are deleted outright when you close your account.',
       ],
     },
@@ -172,7 +172,7 @@ export const PRIVACY: Document = {
         'Supabase — the database and the sign-in system. Your name, email and posts live there. Supabase Inc., United States, under Standard Contractual Clauses.',
         'Netlify — hosting. Sees requests and server logs, not the database. Netlify Inc., United States, under Standard Contractual Clauses.',
         'Resend — the sign-in emails. Sees your email address and the link sent to it. Resend Inc., United States, under Standard Contractual Clauses.',
-        'The push service of your browser, only if you allow alerts — Apple, Google, Mozilla or Microsoft, whichever made it. It delivers an encrypted message saying who answered you and where; it cannot read it, and it never sees your email or what anybody said. The alert itself shows that name and that address on your screen, locked or not.',
+        'The push service of your browser, only if you allow push notifications — Apple, Google, Mozilla or Microsoft, whichever made it. It delivers an encrypted message saying who answered you and where; it cannot read it, and it never sees your email or what anybody said. The push notification itself shows that name and that address on your screen, locked or not.',
         'That is the complete list. Nobody buys this data, because it is not for sale, and there is no advertising network to sell it to.',
       ],
     },
@@ -251,7 +251,7 @@ export const TERMS: Document = {
         'One person, one account, unless you are asked otherwise. Making accounts in bulk is the one thing here with an automated defense, and it will simply stop working.',
         'Your name is yours while you hold it. You can change it as often as you like by typing rename — and the name you leave is immediately available to anyone else. If that matters to you, do not release a name you want to keep.',
         'A name that has recently changed hands is marked as such on the profile of whoever holds it now, so nobody can quietly inherit your conversations.',
-        'Having an account means we email you two things: your sign-in key when you ask for one, and one summary a day on days somebody answered you, which notify off stops. Alerts on a device come only if you allow them there, and notify push off stops them. Updates from the team are sent only if you said yes — when signup asks, or with news on — and news off, or the link at the bottom of any of them, stops them. Nothing else is sent to you.',
+        'Having an account means we email you two things: your sign-in key when you ask for one, and one summary a day on days somebody answered you, which notify off stops. Push notifications on a device come only if you allow them there, and notify push off stops them. Updates from the team are sent only if you said yes — when signup asks, or with news on — and news off, or the link at the bottom of any of them, stops them. Nothing else is sent to you.',
       ],
     },
     {
